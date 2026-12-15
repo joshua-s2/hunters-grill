@@ -1,0 +1,217 @@
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+/*
+ * Black and gold theme. These override the Medusa UI preset's dark tokens, so
+ * every `ui-*` class in the shop picks up the brand colours.
+ */
+@layer base {
+  html.dark {
+    color-scheme: dark;
+    accent-color: #d4a537;
+
+    --bg-base: #0b0b0b;
+    --bg-base-hover: #1c1c1c;
+    --bg-base-pressed: #262626;
+    --bg-subtle: #161616;
+    --bg-subtle-hover: #1f1f1f;
+    --bg-subtle-pressed: #262626;
+    --bg-component: #1f1f1f;
+    --bg-component-hover: #2a2a2a;
+    --bg-field: #0f0f0f;
+    --bg-field-hover: #171717;
+    --bg-disabled: #1f1f1f;
+    --bg-highlight: #2a210a;
+    --bg-interactive: #d4a537;
+    --bg-overlay: rgba(0, 0, 0, 0.72);
+
+    --fg-base: #f4efe6;
+    --fg-subtle: #b8af9f;
+    --fg-muted: #968d7d;
+    --fg-disabled: #625c50;
+    --fg-interactive: #d4a537;
+    --fg-interactive-hover: #f0cf7a;
+    --fg-on-inverted: #0b0b0b;
+
+    --border-base: #2a2a2a;
+    --border-strong: #454545;
+    --border-interactive: #d4a537;
+
+    --borders-interactive-with-active: 0 0 0 1px #d4a537,
+      0 0 0 4px rgba(212, 165, 55, 0.25);
+    --borders-interactive-with-focus: 0 0 0 1px #d4a537,
+      0 0 0 4px rgba(212, 165, 55, 0.35);
+    --borders-focus: 0 0 0 1px #0b0b0b, 0 0 0 3px rgba(212, 165, 55, 0.8);
+
+    scroll-padding-top: 90px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html.dark {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply bg-ui-bg-base text-ui-fg-base font-sans antialiased;
+  }
+
+  /* Faint logo behind the page */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.05;
+    background: url("/brand/logo-gold.png") center / min(80vw, 820px) no-repeat;
+  }
+
+  :focus-visible {
+    outline: 2px solid #d4a537;
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  /* Chrome, Safari and Opera */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+
+  input:focus ~ label,
+  input:not(:placeholder-shown) ~ label {
+    @apply -translate-y-2 text-xsmall-regular;
+  }
+
+  input:focus ~ label {
+    @apply left-0;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus,
+  select:-webkit-autofill,
+  select:-webkit-autofill:hover,
+  select:-webkit-autofill:focus {
+    border: 1px solid #2a2a2a;
+    -webkit-text-fill-color: #f4efe6;
+    -webkit-box-shadow: 0 0 0px 1000px #0f0f0f inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  input[type="search"]::-webkit-search-decoration,
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-results-button,
+  input[type="search"]::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+  }
+}
+
+@layer components {
+  .content-container {
+    @apply max-w-[1228px] w-full mx-auto px-6;
+  }
+
+  .btn-gold {
+    @apply inline-flex items-center justify-center rounded-full border-[1.5px] border-brand-gold bg-brand-gold px-6 py-3 text-sm font-bold text-black transition-colors hover:border-brand-light hover:bg-brand-light;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center rounded-full border-[1.5px] border-brand-gold px-6 py-3 text-sm font-bold text-brand-gold transition-colors hover:bg-brand-gold hover:text-black;
+  }
+
+  /* Small spaced-out label above a section heading */
+  .eyebrow {
+    @apply mb-2 text-xs font-bold uppercase tracking-[0.25em] text-brand-gold;
+  }
+
+  .section-title {
+    @apply font-display text-[clamp(26px,4vw,38px)] font-normal leading-tight text-brand-gold;
+  }
+
+  .zigzag {
+    height: 14px;
+    opacity: 0.85;
+    background: linear-gradient(135deg, #d4a537 25%, transparent 25%) -7px 0,
+      linear-gradient(225deg, #d4a537 25%, transparent 25%) -7px 0,
+      linear-gradient(315deg, #d4a537 25%, transparent 25%),
+      linear-gradient(45deg, #d4a537 25%, transparent 25%);
+    background-size: 14px 14px;
+  }
+
+  /* Glowing-coals background, used where a product has no photo yet */
+  .ember-glow {
+    background: radial-gradient(
+        circle at 50% 118%,
+        rgba(224, 89, 42, 0.6),
+        transparent 62%
+      ),
+      radial-gradient(circle at 30% 18%, #6b4410, #140d04 76%);
+  }
+
+  .text-xsmall-regular {
+    @apply text-[10px] leading-4 font-normal;
+  }
+
+  .text-small-regular {
+    @apply text-xs leading-5 font-normal;
+  }
+
+  .text-small-semi {
+    @apply text-xs leading-5 font-semibold;
+  }
+
+  .text-base-regular {
+    @apply text-sm leading-6 font-normal;
+  }
+
+  .text-base-semi {
+    @apply text-sm leading-6 font-semibold;
+  }
+
+  .text-large-regular {
+    @apply text-base leading-6 font-normal;
+  }
+
+  .text-large-semi {
+    @apply text-base leading-6 font-semibold;
+  }
+
+  .text-xl-regular {
+    @apply text-2xl leading-[36px] font-normal;
+  }
+
+  .text-xl-semi {
+    @apply text-2xl leading-[36px] font-semibold;
+  }
+
+  .text-2xl-regular {
+    @apply text-[30px] leading-[48px] font-normal;
+  }
+
+  .text-2xl-semi {
+    @apply text-[30px] leading-[48px] font-semibold;
+  }
+
+  .text-3xl-regular {
+    @apply text-[32px] leading-[44px] font-normal;
+  }
+
+  .text-3xl-semi {
+    @apply text-[32px] leading-[44px] font-semibold;
+  }
+}

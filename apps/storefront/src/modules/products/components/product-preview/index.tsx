@@ -1,0 +1,91 @@
+import { getProductPrice } from "@lib/util/get-product-price"
+import { isVariantInStock } from "@lib/util/inventory"
+import { getPackSizes } from "@lib/util/pack-size"
+import { HttpTypes } from "@medusajs/types"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import AddToBasket from "../add-to-basket"
+import EnquireButton from "../enquire-button"
+import Thumbnail from "../thumbnail"
+import PreviewPrice from "./price"
+
+const ProductPreview = ({ product }: { product: HttpTypes.StoreProduct }) => {
+  const { cheapestPrice } = getProductPrice({ product })
+  const href = `/products/${product.handle}`
+  const packSizes = getPackSizes(product)
+  const category = product.categories?.[0]
+  const variants = product.variants ?? []
+
+  const renderAction = () => {
+    if (!cheapestPrice) {
+      return (
+        <EnquireButton productTitle={product.title} className="!px-4 !py-2.5" />
+      )
+    }
+    if (!variants.some(isVariantInStock)) {
+      return (
+        <span className="text-sm font-semibold text-ui-fg-muted">Sold out</span>
+      )
+    }
+    if (variants.length > 1) {
+      return (
+        <LocalizedClientLink href={href} className="btn-gold !px-4 !py-2.5">
+          Choose size
+        </LocalizedClientLink>
+      )
+    }
+    return (
+      <AddToBasket variantId={variants[0].id} productTitle={product.title} />
+    )
+  }
+
+  return (
+    <article
+      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-ui-border-base bg-brand-card transition duration-200 hover:-translate-y-1 hover:border-brand-gold hover:shadow-[0_14px_40px_rgba(212,165,55,0.18)]"
+      data-testid="product-wrapper"
+    >
+      <div className="relative">
+        <Thumbnail
+          thumbnail={product.thumbnail}
+          images={product.images}
+          size="full"
+          className="!rounded-none"
+        />
+        {category && (
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-brand-gold px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-black">
+            {category.name}
+          </span>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col gap-1.5 p-3 xsmall:p-4">
+        <h3 className="font-display text-[15px] xsmall:text-[17px] leading-tight">
+          {/* The whole card opens the product; buttons sit above this layer. */}
+          <LocalizedClientLink
+            href={href}
+            className="after:absolute after:inset-0"
+            data-testid="product-title"
+          >
+            {product.title}
+          </LocalizedClientLink>
+        </h3>
+        {packSizes && (
+          <p className="text-sm text-ui-fg-subtle">{packSizes}</p>
+        )}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
+          {cheapestPrice ? (
+            <PreviewPrice
+              price={cheapestPrice}
+              isFrom={variants.length > 1}
+            />
+          ) : (
+            <span className="text-sm font-bold text-brand-gold">
+              Price on request
+            </span>
+          )}
+          <div className="relative z-[1]">{renderAction()}</div>
+        </div>
+      </div>
+    </article>
+  )
+}
+
+export default ProductPreview
