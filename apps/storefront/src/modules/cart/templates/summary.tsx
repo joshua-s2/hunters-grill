@@ -1,6 +1,11 @@
 "use client"
 
-import { Button, Heading } from "@modules/common/components/ui"
+import { ShopRules } from "@lib/data/shop-rules"
+import { getMinimumOrder } from "@lib/util/minimum-order"
+import DispatchEstimate from "@modules/cart/components/dispatch-estimate"
+import MinimumOrder from "@modules/cart/components/minimum-order"
+import PostcodeCheck from "@modules/cart/components/postcode-check"
+import { Heading } from "@modules/common/components/ui"
 
 import CartTotals from "@modules/common/components/cart-totals"
 import Divider from "@modules/common/components/divider"
@@ -10,6 +15,7 @@ import { HttpTypes } from "@medusajs/types"
 
 type SummaryProps = {
   cart: HttpTypes.StoreCart
+  rules: ShopRules | null
 }
 
 function getCheckoutStep(cart: HttpTypes.StoreCart) {
@@ -22,8 +28,10 @@ function getCheckoutStep(cart: HttpTypes.StoreCart) {
   }
 }
 
-const Summary = ({ cart }: SummaryProps) => {
+const Summary = ({ cart, rules }: SummaryProps) => {
   const step = getCheckoutStep(cart)
+  const isBelowMinimum =
+    getMinimumOrder(cart, rules?.min_order_amount)?.isMet === false
 
   return (
     <div className="flex flex-col gap-y-4">
@@ -33,12 +41,27 @@ const Summary = ({ cart }: SummaryProps) => {
       <DiscountCode cart={cart} />
       <Divider />
       <CartTotals totals={cart} />
-      <LocalizedClientLink
-        href={"/checkout?step=" + step}
-        data-testid="checkout-button"
-      >
-        <Button className="w-full h-10">Go to checkout</Button>
-      </LocalizedClientLink>
+      <MinimumOrder cart={cart} minimum={rules?.min_order_amount} />
+      {isBelowMinimum ? (
+        <LocalizedClientLink
+          href="/store"
+          className="btn-gold"
+          data-testid="keep-shopping-button"
+        >
+          Add more to your basket
+        </LocalizedClientLink>
+      ) : (
+        <LocalizedClientLink
+          href={"/checkout?step=" + step}
+          className="btn-gold"
+          data-testid="checkout-button"
+        >
+          Go to checkout
+        </LocalizedClientLink>
+      )}
+      <DispatchEstimate rules={rules} />
+      <Divider />
+      <PostcodeCheck />
     </div>
   )
 }

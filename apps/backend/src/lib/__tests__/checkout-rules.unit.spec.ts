@@ -3,6 +3,7 @@ import {
   DEFAULT_SHOP_RULES,
   ShopRules,
   candidateDispatchDates,
+  deliveryProblem,
   isPostcodeExcluded,
   isValidRule,
   itemValueAfterDiscounts,
@@ -60,6 +61,43 @@ describe("isPostcodeExcluded with the default rules", () => {
 
   it("excludes postcodes it cannot read", () => {
     expect(excluded("not a postcode")).toBe(true)
+  })
+})
+
+describe("deliveryProblem", () => {
+  const problem = (postal_code?: string | null, country_code?: string) =>
+    deliveryProblem({ postal_code, country_code }, DEFAULT_SHOP_RULES.excluded_postcodes)
+
+  it("accepts full mainland postcodes", () => {
+    for (const pc of ["sw1a 1aa", "M11AE", "CF10 1EP", "w1a 0ax"]) {
+      expect(problem(pc, "gb")).toBeNull()
+    }
+  })
+
+  it("needs the full postcode, except for the early check", () => {
+    const excluded = DEFAULT_SHOP_RULES.excluded_postcodes
+    const early = (postal_code: string) =>
+      deliveryProblem({ postal_code }, excluded, { allowPartial: true })
+
+    expect(problem("sw1a", "gb")).toContain("enter your full postcode")
+    expect(problem("M1")).toContain("enter your full postcode")
+    expect(early("M1")).toBeNull()
+    expect(early("BT1")).toContain("can't deliver to BT1")
+  })
+
+  it("says a place is outside the delivery area", () => {
+    expect(problem("BT1 1AA", "gb")).toContain("can't deliver to BT1 1AA")
+    expect(problem("75001", "fr")).toContain("can't deliver to 75001")
+  })
+
+  it("treats a postcode it can't read as a typo, not an excluded place", () => {
+    expect(problem("SWIA 1AA", "gb")).toContain("couldn't read the postcode SWIA 1AA")
+    expect(problem("hello")).toContain("couldn't read")
+  })
+
+  it("asks for a missing postcode", () => {
+    expect(problem("  ", "gb")).toBe("Please add a delivery postcode.")
+    expect(problem(undefined)).toBe("Please add a delivery postcode.")
   })
 })
 

@@ -1,5 +1,5 @@
 import { convertToLocale } from "@lib/util/money"
-import { formatDayRange, StorePolicies } from "@lib/util/store-policies"
+import { formatBusinessDays, StorePolicies } from "@lib/util/store-policies"
 
 export const formatShippingRate = (rate: number, currencyCode: string) =>
   rate === 0 ? "Free" : convertToLocale({ amount: rate, currency_code: currencyCode })
@@ -36,9 +36,9 @@ export const ShippingSummary = ({
     <dt className="text-ui-fg-subtle">Delivery charge</dt>
     <dd>{formatShippingRate(policies.shippingRate, currencyCode)}</dd>
     <dt className="text-ui-fg-subtle">Preparation time</dt>
-    <dd>{formatDayRange(policies.handlingDays)} business days</dd>
+    <dd>{formatBusinessDays(policies.handlingDays)}</dd>
     <dt className="text-ui-fg-subtle">Delivery time</dt>
-    <dd>{formatDayRange(policies.transitDays)} business days after dispatch</dd>
+    <dd>{formatBusinessDays(policies.transitDays)} after dispatch</dd>
   </dl>
 )
 

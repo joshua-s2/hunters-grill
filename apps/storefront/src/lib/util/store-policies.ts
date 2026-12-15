@@ -101,3 +101,6 @@ export const buildRegionsReturnPolicies = (regions: HttpTypes.StoreRegion[]) =>
 
 export const formatDayRange = ({ min, max }: { min: number; max: number }) =>
   min === max ? `${min}` : `${min}-${max}`
+
+export const formatBusinessDays = (range: { min: number; max: number }) =>
+  `${formatDayRange(range)} business ${range.max === 1 ? "day" : "days"}`

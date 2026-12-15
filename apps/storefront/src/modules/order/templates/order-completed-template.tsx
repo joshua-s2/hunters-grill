@@ -12,10 +12,12 @@ import { HttpTypes } from "@medusajs/types"
 
 type OrderCompletedTemplateProps = {
   order: HttpTypes.StoreOrder
+  dispatchDate: string | null
 }
 
 export default async function OrderCompletedTemplate({
   order,
+  dispatchDate,
 }: OrderCompletedTemplateProps) {
   const cookies = await nextCookies()
 
@@ -36,7 +38,7 @@ export default async function OrderCompletedTemplate({
             <span>Thank you!</span>
             <span>Your order was placed successfully.</span>
           </Heading>
-          <OrderDetails order={order} />
+          <OrderDetails order={order} dispatchDate={dispatchDate} />
           <Heading level="h2" className="flex flex-row text-3xl-regular">
             Summary
           </Heading>

@@ -1,4 +1,4 @@
-import { retrieveOrder } from "@lib/data/orders"
+import { retrieveDispatchDate, retrieveOrder } from "@lib/data/orders"
 import OrderCompletedTemplate from "@modules/order/templates/order-completed-template"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
@@ -7,8 +7,8 @@ type Props = {
   params: Promise<{ id: string }>
 }
 export const metadata: Metadata = {
-  title: "Order Confirmed",
-  description: "You purchase was successful",
+  title: "Order confirmed",
+  description: "Your order has been placed",
 }
 
 export default async function OrderConfirmedPage(props: Props) {
@@ -19,5 +19,7 @@ export default async function OrderConfirmedPage(props: Props) {
     return notFound()
   }
 
-  return <OrderCompletedTemplate order={order} />
+  const dispatchDate = await retrieveDispatchDate(order.id, 4)
+
+  return <OrderCompletedTemplate order={order} dispatchDate={dispatchDate} />
 }

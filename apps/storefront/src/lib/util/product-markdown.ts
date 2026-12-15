@@ -2,7 +2,7 @@ import { HttpTypes } from "@medusajs/types"
 import { isVariantInStock } from "./inventory"
 import { convertToLocale } from "./money"
 import { getPricedVariants } from "./product-structured-data"
-import { formatDayRange, getRegionPolicies } from "./store-policies"
+import { formatBusinessDays, getRegionPolicies } from "./store-policies"
 
 export const renderProductMarkdown = ({
   product,
@@ -29,7 +29,7 @@ export const renderProductMarkdown = ({
         policies.shippingRate === 0
           ? "free"
           : convertToLocale({ amount: policies.shippingRate, currency_code: currency })
-      }, ships in ${formatDayRange(policies.handlingDays)} business days, delivery ${formatDayRange(policies.transitDays)} business days
+      }, ships in ${formatBusinessDays(policies.handlingDays)}, delivery ${formatBusinessDays(policies.transitDays)}
 - Returns: within ${policies.returnWindowDays} days of delivery, ${
         policies.freeReturns ? "free return shipping" : "return shipping paid by the customer"
       }`

@@ -16,8 +16,8 @@ import PartyBand, { PARTY_CATEGORY } from "@modules/home/components/party-band"
 import Story from "@modules/home/components/story"
 import { notFound } from "next/navigation"
 
-export const dynamic = "force-static"
-export const revalidate = 60
+// Shows the next dispatch date, which a saved copy of the page could get wrong.
+export const dynamic = "force-dynamic"
 
 export async function generateMetadata(props: {
   params: Promise<{ countryCode: string }>

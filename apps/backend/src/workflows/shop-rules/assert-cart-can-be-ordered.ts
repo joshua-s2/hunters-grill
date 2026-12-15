@@ -2,8 +2,8 @@ import type { MedusaContainer } from "@medusajs/framework/types"
 import { MedusaError } from "@medusajs/framework/utils"
 import {
   candidateDispatchDates,
+  deliveryProblem,
   formatGbp,
-  isPostcodeExcluded,
   itemValueAfterDiscounts,
   pickDispatchDate,
 } from "../../lib/checkout-rules"
@@ -40,18 +40,9 @@ export async function assertCartCanBeOrdered(
     )
   }
 
-  const address = cart.shipping_address
-  if (!address?.postal_code) {
-    throw new MedusaError(MedusaError.Types.INVALID_DATA, "Please add a delivery postcode.")
-  }
-  if (
-    address.country_code?.toLowerCase() !== "gb" ||
-    isPostcodeExcluded(address.postal_code, rules.excluded_postcodes)
-  ) {
-    throw new MedusaError(
-      MedusaError.Types.NOT_ALLOWED,
-      `Sorry, we can't deliver to ${address.postal_code.toUpperCase()}. We deliver frozen food to mainland Great Britain only.`
-    )
+  const problem = deliveryProblem(cart.shipping_address ?? {}, rules.excluded_postcodes)
+  if (problem) {
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, problem)
   }
 
   const candidates = candidateDispatchDates(new Date(), rules)

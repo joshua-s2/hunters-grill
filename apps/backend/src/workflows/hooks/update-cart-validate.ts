@@ -1,6 +1,6 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import { updateCartWorkflow } from "@medusajs/medusa/core-flows"
-import { isPostcodeExcluded } from "../../lib/checkout-rules"
+import { deliveryProblem } from "../../lib/checkout-rules"
 import { SHOP_RULES_MODULE } from "../../modules/shop-rules"
 import ShopRulesModuleService from "../../modules/shop-rules/service"
 
@@ -15,11 +15,8 @@ updateCartWorkflow.hooks.validate(async ({ input }, { container }) => {
   }
   const service: ShopRulesModuleService = container.resolve(SHOP_RULES_MODULE)
   const rules = await service.getRules()
-  const country = address.country_code?.toLowerCase() ?? "gb"
-  if (country !== "gb" || isPostcodeExcluded(address.postal_code, rules.excluded_postcodes)) {
-    throw new MedusaError(
-      MedusaError.Types.NOT_ALLOWED,
-      `Sorry, we can't deliver to ${address.postal_code.toUpperCase()}. We deliver frozen food to mainland Great Britain only.`
-    )
+  const problem = deliveryProblem(address, rules.excluded_postcodes)
+  if (problem) {
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, problem)
   }
 })

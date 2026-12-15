@@ -1,3 +1,4 @@
+import { ShopRules } from "@lib/data/shop-rules"
 import ItemsTemplate from "./items"
 import Summary from "./summary"
 import EmptyCartMessage from "../components/empty-cart-message"
@@ -8,9 +9,11 @@ import { HttpTypes } from "@medusajs/types"
 const CartTemplate = ({
   cart,
   customer,
+  rules,
 }: {
   cart: HttpTypes.StoreCart | null
   customer: HttpTypes.StoreCustomer | null
+  rules: ShopRules | null
 }) => {
   return (
     <div className="py-12">
@@ -31,7 +34,7 @@ const CartTemplate = ({
                 {cart && cart.region && (
                   <>
                     <div className="py-6">
-                      <Summary cart={cart} />
+                      <Summary cart={cart} rules={rules} />
                     </div>
                   </>
                 )}

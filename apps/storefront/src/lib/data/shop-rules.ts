@@ -9,15 +9,21 @@ export type ShopRules = {
   next_dispatch_date: string | null
 }
 
+const fetchShopRules = (options: RequestInit): Promise<ShopRules | null> =>
+  sdk.client
+    .fetch<{ shop_rules: ShopRules }>("/store/shop-rules", options)
+    .then(({ shop_rules }) => shop_rules)
+    .catch(() => null)
+
 /**
  * The delivery rules set in Medusa Admin. Returns null if they can't be
  * loaded, so pages leave the details out rather than fail.
+ *
+ * May be out of date: Next.js serves the saved copy, however old, while it
+ * fetches a new one. Use getLiveShopRules to show `next_dispatch_date`.
  */
-export const getShopRules = async (): Promise<ShopRules | null> =>
-  sdk.client
-    .fetch<{ shop_rules: ShopRules }>("/store/shop-rules", {
-      next: { revalidate: 60 },
-      cache: "force-cache",
-    })
-    .then(({ shop_rules }) => shop_rules)
-    .catch(() => null)
+export const getShopRules = () =>
+  fetchShopRules({ next: { revalidate: 60 }, cache: "force-cache" })
+
+/** The rules as they are now, for anything that promises a dispatch date. */
+export const getLiveShopRules = () => fetchShopRules({ cache: "no-store" })

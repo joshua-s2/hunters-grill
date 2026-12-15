@@ -1,9 +1,9 @@
-import { getShopRules } from "@lib/data/shop-rules"
+import { getLiveShopRules } from "@lib/data/shop-rules"
 import { formatDispatchDate, formatWeekdays } from "@lib/util/dispatch"
 
 /** When an order would go out, from the rules set in Medusa Admin. */
 export default async function DispatchNote() {
-  const rules = await getShopRules()
+  const rules = await getLiveShopRules()
 
   if (!rules) {
     return null

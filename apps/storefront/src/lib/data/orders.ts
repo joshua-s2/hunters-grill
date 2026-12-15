@@ -29,6 +29,36 @@ export const retrieveOrder = async (id: string) => {
     .catch((err) => medusaError(err))
 }
 
+/**
+ * The day an order is booked to leave the kitchen (YYYY-MM-DD). The backend
+ * books it a moment after the order is placed, so the confirmation page asks
+ * for a few attempts. Null if there is no booking yet.
+ */
+export const retrieveDispatchDate = async (
+  orderId: string,
+  attempts = 1
+): Promise<string | null> => {
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    const date = await sdk.client
+      .fetch<{ order: { dispatch_booking?: { dispatch_date?: string } } }>(
+        `/store/orders/${orderId}`,
+        {
+          query: { fields: "id,dispatch_booking.dispatch_date" },
+          headers: { ...(await getAuthHeaders()) },
+          cache: "no-store",
+        }
+      )
+      .then(({ order }) => order.dispatch_booking?.dispatch_date ?? null)
+      .catch(() => null)
+
+    if (date || attempt === attempts) {
+      return date
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500))
+  }
+  return null
+}
+
 export const listOrders = async (
   limit: number = 10,
   offset: number = 0,

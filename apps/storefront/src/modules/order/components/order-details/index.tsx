@@ -1,3 +1,4 @@
+import { formatDispatchDate } from "@lib/util/dispatch"
 import { formatDate } from "@lib/util/format-date"
 import { HttpTypes } from "@medusajs/types"
 import { Text } from "@modules/common/components/ui"
@@ -5,9 +6,15 @@ import { Text } from "@modules/common/components/ui"
 type OrderDetailsProps = {
   order: HttpTypes.StoreOrder
   showStatus?: boolean
+  /** YYYY-MM-DD */
+  dispatchDate?: string | null
 }
 
-const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
+const OrderDetails = ({
+  order,
+  showStatus,
+  dispatchDate,
+}: OrderDetailsProps) => {
   const formatStatus = (str: string) => {
     const formatted = str.split("_").join(" ")
 
@@ -32,6 +39,14 @@ const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
           {formatDate(order.created_at)}
         </span>
       </Text>
+      {dispatchDate && (
+        <Text className="mt-2">
+          Leaves our kitchen on:{" "}
+          <span className="font-semibold" data-testid="order-dispatch-date">
+            {formatDispatchDate(dispatchDate)}
+          </span>
+        </Text>
+      )}
       <Text className="mt-2 text-ui-fg-interactive">
         Order number: <span data-testid="order-id">{order.display_id}</span>
       </Text>

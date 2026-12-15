@@ -67,6 +67,9 @@ export function normalizePostcode(raw: string): string {
   return raw.toUpperCase().replace(/[^A-Z0-9]/g, "")
 }
 
+/** Ends with a 3-character inward code: digit + 2 letters. */
+const FULL_POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/
+
 /**
  * Splits a UK postcode into area and district. Accepts the full postcode
  * ("IV41 8AB") or just the outward code ("IV41"). Returns null if it does not
@@ -74,8 +77,7 @@ export function normalizePostcode(raw: string): string {
  */
 export function parseOutwardCode(raw: string): OutwardCode | null {
   const pc = normalizePostcode(raw)
-  // A full postcode ends with a 3-character inward code: digit + 2 letters.
-  const outward = /^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(pc) ? pc.slice(0, -3) : pc
+  const outward = FULL_POSTCODE.test(pc) ? pc.slice(0, -3) : pc
   const match = /^([A-Z]{1,2})(\d{1,2})[A-Z]?$/.exec(outward)
   if (!match) {
     return null
@@ -119,6 +121,33 @@ export function isPostcodeExcluded(raw: string, rules: string[]): boolean {
     return true
   }
   return rules.some((rule) => matchesRule(code, rule))
+}
+
+/**
+ * What to tell a customer whose delivery address we can't accept, or null if
+ * it is fine. A postcode we can't read is probably a typo, so it must not be
+ * reported as being outside the delivery area. An order needs the full
+ * postcode; `allowPartial` is for the "do you deliver to me?" check.
+ */
+export function deliveryProblem(
+  address: { postal_code?: string | null; country_code?: string | null },
+  excluded: string[],
+  { allowPartial = false }: { allowPartial?: boolean } = {}
+): string | null {
+  const postcode = address.postal_code?.trim() ?? ""
+  const isUk = (address.country_code?.toLowerCase() ?? "gb") === "gb"
+  if (isUk && !parseOutwardCode(postcode)) {
+    return postcode
+      ? `We couldn't read the postcode ${postcode.toUpperCase()}. Please check it and try again.`
+      : "Please add a delivery postcode."
+  }
+  if (!isUk || isPostcodeExcluded(postcode, excluded)) {
+    return `Sorry, we can't deliver to ${postcode.toUpperCase()}. We deliver frozen food to mainland Great Britain only.`
+  }
+  if (!allowPartial && !FULL_POSTCODE.test(normalizePostcode(postcode))) {
+    return `Please enter your full postcode. ${postcode.toUpperCase()} is only the first part.`
+  }
+  return null
 }
 
 /** Date (YYYY-MM-DD), ISO weekday and hour of an instant in UK time. */

@@ -11,6 +11,7 @@ import { CART_UPDATED_EVENT } from "@lib/util/cart-events"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@modules/common/components/ui"
+import MinimumOrder from "@modules/cart/components/minimum-order"
 import DeleteButton from "@modules/common/components/delete-button"
 import LineItemOptions from "@modules/common/components/line-item-options"
 import LineItemPrice from "@modules/common/components/line-item-price"
@@ -24,8 +25,10 @@ const countItems = (cart?: HttpTypes.StoreCart | null) =>
 
 const CartDropdown = ({
   cart: serverCart,
+  minimumOrder,
 }: {
   cart?: HttpTypes.StoreCart | null
+  minimumOrder?: number
 }) => {
   // Statically rendered pages can't read the cart cookie, so the cart is loaded in the browser.
   const [clientCart, setClientCart] = useState<HttpTypes.StoreCart | null>(null)
@@ -223,6 +226,7 @@ const CartDropdown = ({
                       })}
                     </span>
                   </div>
+                  <MinimumOrder cart={cartState} minimum={minimumOrder} />
                   <LocalizedClientLink href="/cart" passHref>
                     <Button
                       className="w-full"
