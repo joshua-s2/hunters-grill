@@ -110,6 +110,44 @@ describe("order confirmation", () => {
   })
 })
 
+describe("order note", () => {
+  it("shows the customer's note, escaped, in the confirmation", () => {
+    const email = renderEmail(
+      EMAIL_TEMPLATES.ORDER_CONFIRMATION,
+      order({ order_note: "Leave with no. 3\n<b>thanks</b>" }),
+      context
+    )
+
+    expect(email.html).toContain("Your note")
+    expect(email.html).toContain(
+      "Leave with no. 3<br>&lt;b&gt;thanks&lt;/b&gt;"
+    )
+    expect(email.text).toContain(
+      "Your note:\nLeave with no. 3\n<b>thanks</b>"
+    )
+  })
+
+  it("leaves the section out without a note", () => {
+    const email = renderEmail(
+      EMAIL_TEMPLATES.ORDER_CONFIRMATION,
+      order(),
+      context
+    )
+
+    expect(email.html).not.toContain("Your note")
+    expect(email.text).not.toContain("Your note")
+  })
+
+  it("reads the note from order metadata", () => {
+    const note = (metadata?: Record<string, unknown>) =>
+      toOrderEmailData({ id: "o", metadata }).order_note
+
+    expect(note({ order_note: "  Ring twice " })).toBe("Ring twice")
+    expect(note({ order_note: "  " })).toBeNull()
+    expect(note()).toBeNull()
+  })
+})
+
 describe("order dispatched", () => {
   it("links to DPD tracking", () => {
     const email = renderEmail(EMAIL_TEMPLATES.ORDER_DISPATCHED, dispatch(), context)

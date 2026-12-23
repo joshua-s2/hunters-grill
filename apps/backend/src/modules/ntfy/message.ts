@@ -11,6 +11,8 @@ export type NewOrderAlertData = {
   dispatch_date: string | null
   /** The first half of the postcode, e.g. "SW1A". */
   postcode_area: string | null
+  /** Whether the customer left a note. The note itself stays in the admin. */
+  has_note?: boolean
 }
 
 export const ALERT_TEMPLATES = {
@@ -58,6 +60,7 @@ export const renderNewOrderAlert = (
         ? `Leaves the kitchen: ${formatDispatchDate(data.dispatch_date)}`
         : "Dispatch day: not booked yet, check the admin",
       ...(data.postcode_area ? [`Delivering to: ${data.postcode_area}`] : []),
+      ...(data.has_note ? ["📝 Has a note, see the admin"] : []),
     ].join("\n"),
     url: `${context.adminUrl}/orders/${encodeURIComponent(data.order_id)}`,
     tags: ["shopping_cart"],

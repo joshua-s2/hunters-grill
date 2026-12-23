@@ -46,6 +46,13 @@ describe("new order alert", () => {
     expect(message).toContain("Dispatch day: not booked yet")
     expect(message).not.toContain("Delivering to")
   })
+
+  it("flags a note without showing it", () => {
+    expect(
+      renderNewOrderAlert(alert({ has_note: true }), context).message
+    ).toContain("📝 Has a note, see the admin")
+    expect(renderNewOrderAlert(alert(), context).message).not.toContain("note")
+  })
 })
 
 describe("ntfy provider", () => {

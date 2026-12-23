@@ -1,3 +1,4 @@
+import { getOrderNote } from "../../lib/order-note"
 import type { OrderEmailData } from "../../modules/email/templates"
 
 /** Order fields the order emails need, for Query. */
@@ -27,6 +28,7 @@ export const ORDER_EMAIL_FIELDS = [
   "shipping_address.postal_code",
   "shipping_address.country_code",
   "dispatch_booking.dispatch_date",
+  "metadata",
 ]
 
 type Address = {
@@ -47,7 +49,9 @@ export const toNumber = (value: unknown) => Number(value ?? 0) || 0
 /** A plain copy of the order for an email, so the email can be sent again as it was. */
 export function toOrderEmailData(order: any): OrderEmailData {
   const address: Address = order.shipping_address ?? null
-  const name = [address?.first_name, address?.last_name].filter(Boolean).join(" ")
+  const name = [address?.first_name, address?.last_name]
+    .filter(Boolean)
+    .join(" ")
 
   return {
     order_id: order.id,
@@ -80,5 +84,6 @@ export function toOrderEmailData(order: any): OrderEmailData {
       address?.postal_code?.toUpperCase(),
     ].filter((line): line is string => !!line?.trim()),
     dispatch_date: order.dispatch_booking?.dispatch_date ?? null,
+    order_note: getOrderNote(order.metadata),
   }
 }

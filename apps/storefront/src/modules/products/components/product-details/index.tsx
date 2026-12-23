@@ -1,5 +1,6 @@
 import { whatsappLink } from "@lib/brand"
 import { getShopRules } from "@lib/data/shop-rules"
+import { getAllergenInfo } from "@lib/util/allergens"
 import { formatWeekdays } from "@lib/util/dispatch"
 import { convertToLocale } from "@lib/util/money"
 import { getRegionPolicies } from "@lib/util/store-policies"
@@ -33,13 +34,6 @@ const Section = ({
   </details>
 )
 
-const getAllergens = (product: HttpTypes.StoreProduct): string[] => {
-  const allergens = product.metadata?.allergens
-  return Array.isArray(allergens)
-    ? allergens.filter((a): a is string => typeof a === "string" && !!a)
-    : []
-}
-
 export default async function ProductDetails({
   product,
   region,
@@ -49,7 +43,7 @@ export default async function ProductDetails({
 }) {
   const rules = await getShopRules()
   const policies = getRegionPolicies(region)
-  const allergens = getAllergens(product)
+  const allergens = getAllergenInfo(product)
 
   const money = (amount: number) =>
     convertToLocale({ amount, currency_code: region.currency_code })
@@ -59,11 +53,34 @@ export default async function ProductDetails({
       {/* Customers must be able to see allergens before they buy, so this
           section starts open and never implies a product is allergen-free. */}
       <Section title="Allergens" isOpen>
-        {allergens.length ? (
-          <p>
-            Contains:{" "}
-            <strong className="text-ui-fg-base">{allergens.join(", ")}</strong>
-          </p>
+        {allergens ? (
+          <>
+            {allergens.contains.length ? (
+              <p data-testid="allergens-contains">
+                Contains:{" "}
+                <strong className="text-ui-fg-base">
+                  {allergens.contains.join(", ")}
+                </strong>
+              </p>
+            ) : (
+              <p data-testid="allergens-contains">
+                Contains none of the 14 major allergens.
+              </p>
+            )}
+            {allergens.mayContain.length > 0 && (
+              <p data-testid="allergens-may-contain">
+                May contain: {allergens.mayContain.join(", ")}. It&apos;s made in
+                a kitchen that also handles these.
+              </p>
+            )}
+            {allergens.ingredients && (
+              <p data-testid="ingredients" className="whitespace-pre-line">
+                <span className="font-semibold text-ui-fg-base">Ingredients: </span>
+                {allergens.ingredients}
+              </p>
+            )}
+            <p>Always check the label on the pack too.</p>
+          </>
         ) : (
           <p data-testid="allergens-missing">
             We haven&apos;t published allergen information for this product yet.

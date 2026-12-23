@@ -125,7 +125,8 @@ const OrderEmailsWidget = ({ data: order }: DetailWidgetProps<AdminOrder>) => {
 }
 
 export const config = defineWidgetConfig({
-  zone: "order.details.side.after",
+  id: "order-emails",
+  zone: "order.details.side",
 })
 
 export default OrderEmailsWidget

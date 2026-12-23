@@ -10,6 +10,7 @@ import {
 import { ALERT_TEMPLATES } from "../../modules/ntfy/message"
 import type { NewOrderAlertData } from "../../modules/ntfy/message"
 import { STAFF_RECIPIENT } from "../../modules/ntfy/service"
+import { getOrderNote } from "../../lib/order-note"
 import { toNumber } from "../emails/order-email-data"
 
 const ALERT_FIELDS = [
@@ -23,6 +24,7 @@ const ALERT_FIELDS = [
   "items.quantity",
   "shipping_address.postal_code",
   "dispatch_booking.dispatch_date",
+  "metadata",
 ]
 
 export const sendNewOrderAlertWorkflowId = "send-new-order-alert"
@@ -55,6 +57,8 @@ export const sendNewOrderAlertWorkflow = createWorkflow(
         })),
         dispatch_date: order.dispatch_booking?.dispatch_date ?? null,
         postcode_area: postcode.trim().split(/\s+/)[0]?.toUpperCase() || null,
+        // Only a flag: ntfy topics can be read by anyone who knows the name.
+        has_note: !!getOrderNote(order.metadata),
       }
 
       return [

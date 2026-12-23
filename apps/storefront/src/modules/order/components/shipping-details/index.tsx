@@ -1,4 +1,5 @@
 import { convertToLocale } from "@lib/util/money"
+import { getOrderNote } from "@lib/util/order-note"
 import { HttpTypes } from "@medusajs/types"
 import { Heading, Text } from "@modules/common/components/ui"
 
@@ -9,6 +10,8 @@ type ShippingDetailsProps = {
 }
 
 const ShippingDetails = ({ order }: ShippingDetailsProps) => {
+  const note = getOrderNote(order.metadata)
+
   return (
     <div>
       <Heading level="h2" className="flex flex-row text-3xl-regular my-6">
@@ -65,6 +68,16 @@ const ShippingDetails = ({ order }: ShippingDetailsProps) => {
           </Text>
         </div>
       </div>
+      {note && (
+        <div className="mt-6" data-testid="order-note-summary">
+          <Text className="txt-medium-plus text-ui-fg-base mb-1">
+            Your note
+          </Text>
+          <Text className="txt-medium text-ui-fg-subtle whitespace-pre-line break-words">
+            {note}
+          </Text>
+        </div>
+      )}
       <Divider className="mt-8" />
     </div>
   )

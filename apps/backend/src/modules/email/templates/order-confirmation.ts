@@ -37,6 +37,12 @@ export const orderConfirmation = (
         orderSummary(data),
         heading("Delivering to"),
         addressBlock(data.address),
+        ...(data.order_note
+          ? [
+              heading("Your note"),
+              paragraph(escapeHtml(data.order_note).replace(/\r?\n/g, "<br>")),
+            ]
+          : []),
         heading("When it arrives"),
         paragraph(
           "Your food arrives frozen. Please put it in the freezer straight away. Allergen information is on every pack."
@@ -55,6 +61,7 @@ export const orderConfirmation = (
       "Delivering to:",
       ...data.address,
       "",
+      ...(data.order_note ? ["Your note:", data.order_note, ""] : []),
       "Your food arrives frozen. Please put it in the freezer straight away. Allergen information is on every pack.",
       "",
       textFooter,

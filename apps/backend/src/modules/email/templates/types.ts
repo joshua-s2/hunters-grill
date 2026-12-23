@@ -22,6 +22,8 @@ export type OrderEmailData = {
   address: string[]
   /** YYYY-MM-DD, when known. */
   dispatch_date: string | null
+  /** The customer's note to the kitchen. Missing on emails sent before notes existed. */
+  order_note?: string | null
 }
 
 export type DispatchEmailData = OrderEmailData & {

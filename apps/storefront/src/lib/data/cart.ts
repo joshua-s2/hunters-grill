@@ -14,6 +14,11 @@ import {
   setCartId,
 } from "./cookies"
 import { getRegion } from "./regions"
+import {
+  getOrderNote,
+  ORDER_NOTE_KEY,
+  ORDER_NOTE_MAX_LENGTH,
+} from "@lib/util/order-note"
 import { getLocale } from "./locale-actions"
 
 /**
@@ -24,7 +29,7 @@ import { getLocale } from "./locale-actions"
 export async function retrieveCart(cartId?: string, fields?: string) {
   const id = cartId || (await getCartId())
   fields ??=
-    "*items, *region, *items.product, *items.variant, *items.thumbnail, *items.metadata, +items.total, *promotions, +shipping_methods.name"
+    "*items, *region, *items.product, *items.variant, *items.thumbnail, *items.metadata, +items.total, *promotions, +shipping_methods.name, +metadata"
 
   if (!id) {
     return null
@@ -112,6 +117,35 @@ export async function updateCart(data: HttpTypes.StoreUpdateCart) {
       return cart
     })
     .catch(medusaError)
+}
+
+/**
+ * Saves the customer's note to the kitchen on the cart. Medusa merges cart
+ * metadata and deletes a key set to "", so an empty note removes it and the
+ * rest of the metadata is left alone.
+ */
+export async function saveOrderNote(
+  note: string
+): Promise<{ note: string | null; error: string | null }> {
+  const trimmed = note.trim()
+  if (trimmed.length > ORDER_NOTE_MAX_LENGTH) {
+    return {
+      note: null,
+      error: `Please keep your note to ${ORDER_NOTE_MAX_LENGTH} characters.`,
+    }
+  }
+
+  try {
+    const cart = await updateCart({ metadata: { [ORDER_NOTE_KEY]: trimmed } })
+    return { note: getOrderNote(cart.metadata), error: null }
+  } catch (error) {
+    return {
+      note: null,
+      error:
+        (error as Error).message ||
+        "Your note couldn't be saved. Please try again.",
+    }
+  }
 }
 
 export async function addToCart({

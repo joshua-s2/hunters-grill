@@ -105,3 +105,11 @@ To set it up:
 4. Set `ADMIN_URL` to the admin's address, so tapping a notification opens the order. The admin is only reachable over Tailscale, so it opens only on a phone with Tailscale switched on.
 
 For more privacy, ntfy can run on the shop's own server with a login, so a topic name alone isn't enough to read the alerts. Then set `NTFY_URL` to that server and `NTFY_TOKEN` to an access token for it. iPhones only get instant notifications from a self-hosted server if it sets `upstream-base-url: "https://ntfy.sh"`, which passes ntfy.sh just a message ID, never the text.
+
+## Allergens
+
+Each product's allergen information is entered in the admin, on the product's page, in the **Allergens** panel: what it contains out of the 14 major allergens (with the cereals and nuts named), "may contain" warnings, and the ingredients. The product page shows it as soon as it's published; until then it asks customers with an allergy to get in touch before ordering. The **Products** list has a panel listing products with no allergen information yet. Panels can be moved with the admin's layout settings.
+
+## Order notes
+
+Customers can leave a note of up to 500 characters in their basket. It's kept with the order and shown in the admin on the order's page, in the confirmation email, and on the customer's order page. The phone alert only says there is a note, because ntfy topics are readable by anyone who knows the name.

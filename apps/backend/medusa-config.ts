@@ -131,5 +131,7 @@ module.exports = defineConfig({
     notificationModule,
     // Checkout rules: minimum order, delivery postcodes, dispatch days, daily cap.
     { resolve: "./src/modules/shop-rules" },
+    // Allergens and ingredients for each product.
+    { resolve: "./src/modules/allergens" },
   ],
 })
