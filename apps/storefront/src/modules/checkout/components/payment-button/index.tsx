@@ -112,6 +112,16 @@ const StripePaymentButton = ({
     setSubmitting(true)
     setErrorMessage(null)
 
+    // Google Pay and Apple Pay open their window here. Browsers only allow that
+    // straight after a click, so it has to come before the server check below.
+    // Nothing is charged until confirmPayment.
+    const { error: formError } = await elements.submit()
+    if (formError) {
+      setErrorMessage(getPaymentErrorMessage(formError))
+      setSubmitting(false)
+      return
+    }
+
     // Ask the shop before the bank: no one should be asked to pay for an order
     // we would refuse (below the minimum, outside the delivery area, or full).
     const refusal = await checkOrder().catch(() => ({

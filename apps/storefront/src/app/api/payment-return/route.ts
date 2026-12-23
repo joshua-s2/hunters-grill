@@ -90,14 +90,25 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(`${origin}${prefix}/checkout?${params}`)
   }
 
+  const notPlaced = (reason: "order_failed" | "payment_processing") =>
+    NextResponse.redirect(`${origin}${prefix}/cart?error=${reason}`)
+
   try {
     await placeOrder(cartId)
   } catch (error) {
     unstable_rethrow(error)
 
-    return NextResponse.redirect(`${origin}${prefix}/cart?error=order_failed`)
+    // The bank is still confirming, so this isn't a refusal: Stripe's webhook
+    // places the order later. Medusa only tells the two apart in the message.
+    // `redirect_status` can't: Stripe also says "pending" for a PayPal hold.
+    const isWaitingForBank =
+      redirectStatus === "pending" &&
+      error instanceof Error &&
+      error.message.includes("not authorized with the provider")
+
+    return notPlaced(isWaitingForBank ? "payment_processing" : "order_failed")
   }
 
   // Only reached when the cart did not convert into an order.
-  return NextResponse.redirect(`${origin}${prefix}/cart?error=order_failed`)
+  return notPlaced("order_failed")
 }

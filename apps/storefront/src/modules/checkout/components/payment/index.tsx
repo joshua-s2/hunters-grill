@@ -1,6 +1,6 @@
 "use client"
 import { RadioGroup } from "@headlessui/react"
-import { getPaymentInfo, isStripeLike, STRIPE_METHODS } from "@lib/constants"
+import { getPaymentInfo, isStripeLike, STRIPE_SESSION_DATA } from "@lib/constants"
 import { initiatePaymentSession } from "@lib/data/cart"
 import { CheckCircleSolid, CreditCard } from "@medusajs/icons"
 import ErrorMessage from "@modules/checkout/components/error-message"
@@ -49,7 +49,7 @@ const Payment = ({
     if (isStripeLike(method)) {
       await initiatePaymentSession(cart, {
         provider_id: method,
-        data: { payment_method_types: STRIPE_METHODS },
+        data: STRIPE_SESSION_DATA,
       })
     }
   }
@@ -65,6 +65,10 @@ const Payment = ({
     (name: string, value: string) => {
       const params = new URLSearchParams(searchParams)
       params.set(name, value)
+      // Left by the last payment attempt, so moving on clears them.
+      params.delete("payment_intent")
+      params.delete("payment_intent_client_secret")
+      params.delete("redirect_status")
 
       return params.toString()
     },
@@ -90,7 +94,7 @@ const Payment = ({
         await initiatePaymentSession(cart, {
           provider_id: selectedPaymentMethod,
           ...(isStripeLike(selectedPaymentMethod) && {
-            data: { payment_method_types: STRIPE_METHODS },
+            data: STRIPE_SESSION_DATA,
           }),
         })
       }
@@ -110,9 +114,16 @@ const Payment = ({
     }
   }
 
+  // Set when PayPal, the bank or a card check sent the customer back unpaid.
+  const wasDeclined = searchParams.get("redirect_status") === "failed"
+
   useEffect(() => {
-    setError(null)
-  }, [isOpen])
+    setError(
+      wasDeclined
+        ? "Your payment wasn't completed, so no order was placed. Please try again or choose another way to pay."
+        : null
+    )
+  }, [isOpen, wasDeclined])
 
   // With one way to pay there is nothing to choose, so open its form.
   const onlyMethod =

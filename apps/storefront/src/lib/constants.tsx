@@ -6,13 +6,24 @@ import React from "react"
 
 /*
  * The ways to pay agreed with the business. "card" includes Apple Pay and
- * Google Pay. Add "paypal" once PayPal is active on the Stripe account: until
- * then Stripe rejects the payment.
+ * Google Pay. Each one must be active on the Stripe account, or Stripe rejects
+ * every payment.
  *
  * This is a fixed list rather than everything switched on in the Stripe
  * account, because that also adds Klarna, Revolut Pay, Amazon Pay and Link.
+ *
+ * Cards and PayPal are only held at checkout and charged once the order exists.
+ * Pay by Bank can't be held: the money moves when the customer approves it. If
+ * the order is then refused, Medusa refunds it when Stripe's webhook arrives.
  */
-export const STRIPE_METHODS = ["card"]
+export const STRIPE_SESSION_DATA = {
+  payment_method_types: ["card", "paypal", "pay_by_bank"],
+  capture_method: "automatic",
+  payment_method_options: {
+    card: { capture_method: "manual" },
+    paypal: { capture_method: "manual" },
+  },
+}
 
 /* Map of payment provider_id to their title and icon. Add in any payment providers you want to use. */
 export const paymentInfoMap: Record<

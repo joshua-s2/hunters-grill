@@ -15,7 +15,9 @@ const PAYMENT_ERRORS: Record<string, string> = {
   payment_failed:
     "Your payment wasn't completed, so no order was placed and no money was taken. Please try again.",
   order_failed:
-    "We couldn't place your order and haven't taken any money. Your bank may show a temporary hold, which clears by itself. Please try again or contact us.",
+    "We couldn't place your order. If you paid from your bank, we'll refund you automatically. A hold on your card or PayPal clears by itself. Please try again or contact us.",
+  payment_processing:
+    "Your bank is still confirming your payment. Please don't pay again: your order will be placed as soon as it's confirmed. Contact us if you're not sure.",
 }
 
 export default async function Cart(props: {

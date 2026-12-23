@@ -43,7 +43,8 @@ const CartDropdown = ({
 
   const totalItems = countItems(cartState)
 
-  const subtotal = cartState?.subtotal ?? 0
+  // Food only: `subtotal` includes delivery once a delivery method is chosen.
+  const subtotal = cartState?.item_subtotal ?? 0
   const itemRef = useRef<number>(totalItems || 0)
 
   useEffect(() => {

@@ -60,7 +60,9 @@ Payments: set `STRIPE_API_KEY` and `STRIPE_WEBHOOK_SECRET` in `apps/backend/.env
 
 ## Payments
 
-Checkout places a hold on the card. The card is charged only once the order exists (`apps/backend/src/subscribers/order-placed-capture-payment.ts`), so a refused order never takes money. American Express is refused in Stripe's payment form.
+Customers can pay by card, Apple Pay, Google Pay, PayPal or Pay by Bank. Cards and PayPal are held at checkout and charged only once the order exists (`apps/backend/src/subscribers/order-placed-capture-payment.ts`), so a refused order never takes money. American Express is refused in Stripe's payment form.
+
+Pay by Bank can't be held: the money moves when the customer approves it. If the order is then refused, Medusa refunds it when Stripe's webhook arrives, so the webhook must always be set up.
 
 Once per database, after setting `STRIPE_API_KEY`, make Stripe the only way to pay. This also turns off "Manual Payment", which places orders without taking money:
 
@@ -76,4 +78,4 @@ stripe listen \
   --forward-to localhost:9000/hooks/payment/stripe_stripe
 ```
 
-In production, add a webhook endpoint in the Stripe Dashboard for the same events, pointing at `https://<api domain>/hooks/payment/stripe_stripe`, and use its own signing secret. The ways to pay are listed in `STRIPE_METHODS` in `apps/storefront/src/lib/constants.tsx`. Cards include Apple Pay and Google Pay. Add `"paypal"` there once PayPal is active on the Stripe account.
+In production, add a webhook endpoint in the Stripe Dashboard for the same events, pointing at `https://<api domain>/hooks/payment/stripe_stripe`, and use its own signing secret. The ways to pay are listed in `STRIPE_SESSION_DATA` in `apps/storefront/src/lib/constants.tsx`, where "card" includes Apple Pay and Google Pay. Every one must be turned on in the live Stripe account too, or Stripe rejects all payments. Apple Pay and Google Pay also need the shop's domain registered in Stripe (Settings > Payment method domains) and only appear over HTTPS.

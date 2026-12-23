@@ -1,6 +1,6 @@
 import { Radio as RadioGroupOption } from "@headlessui/react"
 import { Text, clx } from "@modules/common/components/ui"
-import React, { useContext } from "react"
+import React, { useContext, useEffect, useState } from "react"
 
 import Radio from "@modules/common/components/radio"
 
@@ -11,6 +11,10 @@ import { HttpTypes } from "@medusajs/types"
 import { PaymentElement } from "@stripe/react-stripe-js"
 import PaymentTest from "../payment-test"
 import { StripeContext } from "../payment-wrapper/stripe-wrapper"
+
+// Long enough for a slow phone connection, short enough not to leave a
+// customer looking at an empty box.
+const SLOW_FORM_MS = 12_000
 
 type PaymentContainerProps = {
   paymentProviderId: string
@@ -78,6 +82,19 @@ export const StripePaymentContainer = ({
   setPaymentComplete: (complete: boolean) => void
 }) => {
   const stripeReady = useContext(StripeContext)
+  const isSelected = selectedPaymentOptionId === paymentProviderId
+  // The form comes from Stripe's servers, so it can arrive late or not at all.
+  const [formStatus, setFormStatus] = useState<"loading" | "slow" | "done">(
+    "loading"
+  )
+
+  useEffect(() => {
+    if (!isSelected || formStatus !== "loading") {
+      return
+    }
+    const timer = setTimeout(() => setFormStatus("slow"), SLOW_FORM_MS)
+    return () => clearTimeout(timer)
+  }, [isSelected, formStatus])
 
   return (
     <PaymentContainer
@@ -85,13 +102,15 @@ export const StripePaymentContainer = ({
       selectedPaymentOptionId={selectedPaymentOptionId}
       disabled={disabled}
     >
-      {selectedPaymentOptionId === paymentProviderId &&
+      {isSelected &&
         (stripeReady ? (
           <div className="my-4 transition-all duration-150 ease-in-out">
             <Text className="txt-medium-plus text-ui-fg-base mb-1">
               Enter your payment details:
             </Text>
+            {formStatus !== "done" && <SkeletonCardDetails />}
             <PaymentElement
+              onReady={() => setFormStatus("done")}
               options={{
                 layout: "accordion",
                 // Saves retyping, and stops Stripe guessing the card's country
@@ -114,7 +133,11 @@ export const StripePaymentContainer = ({
                 },
               }}
               onChange={(e) => {
-                setError(null)
+                // Stripe also sends an empty change while the form loads, which
+                // must not wipe the reason the last payment failed.
+                if (!e.empty || e.complete) {
+                  setError(null)
+                }
                 setPaymentComplete(e.complete)
               }}
               // Without a handler Stripe.js reports a failed mount as an
@@ -122,6 +145,7 @@ export const StripePaymentContainer = ({
               // blank with no explanation. Surface it in the checkout's own
               // error slot instead.
               onLoadError={(e) => {
+                setFormStatus("done")
                 setPaymentComplete(false)
                 setError(
                   getPaymentErrorMessage(e.error) ??
@@ -133,6 +157,17 @@ export const StripePaymentContainer = ({
         ) : (
           <SkeletonCardDetails />
         ))}
+      {isSelected && formStatus === "slow" && (
+        <Text
+          className="txt-medium text-ui-fg-subtle"
+          role="status"
+          data-testid="payment-form-slow"
+        >
+          The payment form is taking longer than usual to load. If it
+          doesn&apos;t appear, check your connection and refresh the page. Your
+          basket is saved.
+        </Text>
+      )}
     </PaymentContainer>
   )
 }

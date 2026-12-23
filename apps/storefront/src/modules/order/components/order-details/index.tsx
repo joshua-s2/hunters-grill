@@ -1,5 +1,6 @@
 import { formatDispatchDate } from "@lib/util/dispatch"
 import { formatDate } from "@lib/util/format-date"
+import { getOrderStatus, getPaymentStatus } from "@lib/util/order-status"
 import { HttpTypes } from "@medusajs/types"
 import { Text } from "@modules/common/components/ui"
 
@@ -15,12 +16,6 @@ const OrderDetails = ({
   showStatus,
   dispatchDate,
 }: OrderDetailsProps) => {
-  const formatStatus = (str: string) => {
-    const formatted = str.split("_").join(" ")
-
-    return formatted.slice(0, 1).toUpperCase() + formatted.slice(1)
-  }
-
   return (
     <div>
       <Text>
@@ -39,7 +34,7 @@ const OrderDetails = ({
           {formatDate(order.created_at)}
         </span>
       </Text>
-      {dispatchDate && (
+      {dispatchDate && order.status !== "canceled" && (
         <Text className="mt-2">
           Leaves our kitchen on:{" "}
           <span className="font-semibold" data-testid="order-dispatch-date">
@@ -57,16 +52,16 @@ const OrderDetails = ({
             <Text>
               Order status:{" "}
               <span className="text-ui-fg-subtle " data-testid="order-status">
-                {formatStatus(order.fulfillment_status)}
+                {getOrderStatus(order)}
               </span>
             </Text>
             <Text>
               Payment status:{" "}
               <span
                 className="text-ui-fg-subtle "
-                sata-testid="order-payment-status"
+                data-testid="order-payment-status"
               >
-                {formatStatus(order.payment_status)}
+                {getPaymentStatus(order)}
               </span>
             </Text>
           </>

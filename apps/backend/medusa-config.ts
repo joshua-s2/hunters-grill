@@ -38,9 +38,7 @@ const redisModules = REDIS_URL
     ]
   : []
 
-// Stripe handles cards, Apple Pay, Google Pay and PayPal through automatic
-// payment methods (enabled in the Stripe dashboard). Payments are captured at
-// checkout because every order is made to order.
+// Stripe handles cards, Apple Pay, Google Pay, PayPal and Pay by Bank.
 const paymentModules = STRIPE_API_KEY
   ? [
       {
@@ -54,9 +52,10 @@ const paymentModules = STRIPE_API_KEY
                 apiKey: STRIPE_API_KEY,
                 webhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
                 // Checkout only holds the money. The order-placed-capture-payment
-                // subscriber charges the card once the order exists.
+                // subscriber takes it once the order exists. The exception is Pay
+                // by Bank, which can't be held (see STRIPE_SESSION_DATA below).
                 capture: false,
-                // The storefront asks for specific methods (STRIPE_METHODS in
+                // The storefront asks for specific methods (STRIPE_SESSION_DATA in
                 // apps/storefront/src/lib/constants.tsx), and Stripe refuses
                 // a list combined with automatic methods.
                 automaticPaymentMethods: false,

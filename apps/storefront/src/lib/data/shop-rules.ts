@@ -1,4 +1,5 @@
 import { sdk } from "@lib/config"
+import type { FetchArgs } from "@medusajs/js-sdk"
 
 export type ShopRules = {
   min_order_amount: number
@@ -9,7 +10,7 @@ export type ShopRules = {
   next_dispatch_date: string | null
 }
 
-const fetchShopRules = (options: RequestInit): Promise<ShopRules | null> =>
+const fetchShopRules = (options: FetchArgs): Promise<ShopRules | null> =>
   sdk.client
     .fetch<{ shop_rules: ShopRules }>("/store/shop-rules", options)
     .then(({ shop_rules }) => shop_rules)

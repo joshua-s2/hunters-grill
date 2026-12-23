@@ -19,7 +19,7 @@ export default async function OrderConfirmedPage(props: Props) {
     return notFound()
   }
 
-  const dispatchDate = await retrieveDispatchDate(order.id, 4)
+  const dispatchDate = await retrieveDispatchDate(order.id, 8)
 
   return <OrderCompletedTemplate order={order} dispatchDate={dispatchDate} />
 }
