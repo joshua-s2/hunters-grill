@@ -24,3 +24,6 @@ build
 !.yarn/versions
 
 .medusa
+
+# Local email previews (no RESEND_API_KEY)
+.emails

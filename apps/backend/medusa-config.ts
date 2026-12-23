@@ -68,6 +68,29 @@ const paymentModules = STRIPE_API_KEY
     ]
   : []
 
+// Order emails. Without RESEND_API_KEY they are saved in apps/backend/.emails
+// instead of sent, which is what local development wants.
+const notificationModule = {
+  resolve: "@medusajs/medusa/notification",
+  options: {
+    providers: [
+      {
+        resolve: "./src/modules/email",
+        id: "email",
+        options: {
+          channels: ["email"],
+          api_key: process.env.RESEND_API_KEY,
+          from:
+            process.env.EMAIL_FROM ||
+            "The Hunters' Grill <orders@thehuntersgrill.co.uk>",
+          reply_to: process.env.EMAIL_REPLY_TO,
+          storefront_url: process.env.STOREFRONT_URL || "http://localhost:8000",
+        },
+      },
+    ],
+  },
+}
+
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
@@ -93,6 +116,7 @@ module.exports = defineConfig({
   modules: [
     ...redisModules,
     ...paymentModules,
+    notificationModule,
     // Checkout rules: minimum order, delivery postcodes, dispatch days, daily cap.
     { resolve: "./src/modules/shop-rules" },
   ],

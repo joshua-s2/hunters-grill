@@ -1,0 +1,58 @@
+/**
+ * What an order email needs, copied from the order when the email is queued.
+ * It is stored with the notification, so the email can be sent again later
+ * exactly as it was.
+ */
+export type OrderEmailData = {
+  order_id: string
+  display_id: number | string
+  country_code: string
+  first_name: string
+  items: {
+    title: string
+    variant: string | null
+    quantity: number
+    total: number
+  }[]
+  item_subtotal: number
+  discount_total: number
+  shipping_total: number
+  total: number
+  shipping_method: string | null
+  address: string[]
+  /** YYYY-MM-DD, when known. */
+  dispatch_date: string | null
+}
+
+export type DispatchEmailData = OrderEmailData & {
+  tracking: { number: string; url: string | null }[]
+}
+
+export type CancellationEmailData = OrderEmailData & {
+  /** Refunded by cancelling. */
+  refunded: number
+  /** Refunded before the order was cancelled (already emailed about). */
+  previously_refunded: number
+  /** False when the card was only held, so nothing was ever taken. */
+  charged: boolean
+}
+
+export type RefundEmailData = OrderEmailData & {
+  refund_id: string
+  /** This refund. */
+  amount: number
+  /** Every refund on the order so far, this one included. */
+  total_refunded: number
+}
+
+export type RenderedEmail = {
+  subject: string
+  html: string
+  text: string
+}
+
+/** Settings that come from the environment rather than the order. */
+export type EmailContext = {
+  /** e.g. https://thehuntersgrill.co.uk, without a trailing slash. */
+  storefrontUrl: string
+}
