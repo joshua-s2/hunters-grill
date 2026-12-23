@@ -87,6 +87,18 @@ const notificationModule = {
           storefront_url: process.env.STOREFRONT_URL || "http://localhost:8000",
         },
       },
+      {
+        // New-order alerts on the staff's phones, through the ntfy app.
+        resolve: "./src/modules/ntfy",
+        id: "ntfy",
+        options: {
+          channels: ["push"],
+          server_url: process.env.NTFY_URL || "https://ntfy.sh",
+          topic: process.env.NTFY_TOPIC,
+          access_token: process.env.NTFY_TOKEN,
+          admin_url: process.env.ADMIN_URL || "http://localhost:9000/app",
+        },
+      },
     ],
   },
 }

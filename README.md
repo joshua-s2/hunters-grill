@@ -79,3 +79,29 @@ stripe listen \
 ```
 
 In production, add a webhook endpoint in the Stripe Dashboard for the same events, pointing at `https://<api domain>/hooks/payment/stripe_stripe`, and use its own signing secret. The ways to pay are listed in `STRIPE_SESSION_DATA` in `apps/storefront/src/lib/constants.tsx`, where "card" includes Apple Pay and Google Pay. Every one must be turned on in the live Stripe account too, or Stripe rejects all payments. Apple Pay and Google Pay also need the shop's domain registered in Stripe (Settings > Payment method domains) and only appear over HTTPS.
+
+## Order emails
+
+Customers get an email when their order is placed, dispatched (marked as shipped with tracking), cancelled or refunded. Each order's page in the admin lists the emails sent for it, with a button to send one again. Emails go through [Resend](https://resend.com) once `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO` and `STOREFRONT_URL` are set and the domain is verified there. Without a key, each email is saved in `apps/backend/.emails` to open in a browser.
+
+Refund from the order page in the admin, not the Stripe Dashboard: Stripe doesn't tell Medusa about refunds made there, so the customer gets no email.
+
+## Phone alerts
+
+Staff get a phone notification for every new order through the [ntfy](https://ntfy.sh) app, with the items, the total, the dispatch day and a button that opens the order in the admin. The notification has no customer name or address. Without `NTFY_TOPIC`, alerts are written to the server log instead.
+
+To set it up:
+
+1. Make a topic name that can't be guessed. On ntfy.sh anyone who knows it can read the alerts:
+   ```bash
+   echo "hunters-grill-orders-$(openssl rand -hex 12)"
+   ```
+   Put it in `NTFY_TOPIC`.
+2. On each phone that should get alerts, install the ntfy app (App Store or Google Play), tap **+**, and subscribe to that topic on the same server as `NTFY_URL`. Share the topic name privately, as you would a password.
+3. Send a test notification:
+   ```bash
+   cd apps/backend && npx medusa exec ./src/scripts/ntfy-test.ts
+   ```
+4. Set `ADMIN_URL` to the admin's address, so tapping a notification opens the order. The admin is only reachable over Tailscale, so it opens only on a phone with Tailscale switched on.
+
+For more privacy, ntfy can run on the shop's own server with a login, so a topic name alone isn't enough to read the alerts. Then set `NTFY_URL` to that server and `NTFY_TOKEN` to an access token for it. iPhones only get instant notifications from a self-hosted server if it sets `upstream-base-url: "https://ntfy.sh"`, which passes ntfy.sh just a message ID, never the text.
