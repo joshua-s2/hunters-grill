@@ -55,6 +55,8 @@ const Review = ({ cart }: { cart: HttpTypes.StoreCart }) => {
                 By placing your order you accept our {policyLink("/terms", "terms of service")}{" "}
                 and {policyLink("/returns", "returns and refunds policy")}, and
                 confirm you&apos;ve read our {policyLink("/privacy", "privacy policy")}.
+                Our food is perishable, so there&apos;s no right to change your
+                mind once we&apos;ve sent it.
               </Text>
             </div>
           </div>

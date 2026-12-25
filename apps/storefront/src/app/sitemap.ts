@@ -9,6 +9,7 @@ const STATIC_PATHS = [
   "/catering",
   "/shipping",
   "/returns",
+  "/allergens",
   "/terms",
   "/privacy",
   "/contact",

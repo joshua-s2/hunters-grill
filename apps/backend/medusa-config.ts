@@ -133,6 +133,8 @@ module.exports = defineConfig({
     { resolve: "./src/modules/shop-rules" },
     // Allergens and ingredients for each product.
     { resolve: "./src/modules/allergens" },
+    // What each customer spends in a year, for a future reward.
+    { resolve: "./src/modules/spend" },
     // Event catering: enquiries, quotes and deposits.
     {
       resolve: "./src/modules/catering",

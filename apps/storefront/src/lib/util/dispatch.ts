@@ -33,3 +33,7 @@ export const formatDispatchDate = (date: string): string =>
       timeZone: "Europe/London",
     })
     .replace(",", "")
+
+/** 12 -> "12pm" */
+export const formatHour = (hour: number): string =>
+  `${hour % 12 || 12}${hour < 12 ? "am" : "pm"}`

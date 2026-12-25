@@ -1,5 +1,7 @@
+import { BRAND, whatsappLink } from "@lib/brand"
+import { POLICIES } from "@lib/policies"
 import { convertToLocale } from "@lib/util/money"
-import { formatBusinessDays, StorePolicies } from "@lib/util/store-policies"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 export const formatShippingRate = (rate: number, currencyCode: string) =>
   rate === 0 ? "Free" : convertToLocale({ amount: rate, currency_code: currencyCode })
@@ -19,31 +21,62 @@ export const PolicyPage = ({
   </div>
 )
 
-export const PoliciesUnavailable = () => (
-  <p className="text-ui-fg-subtle">
-    Policy details for this region haven&apos;t been published yet.
-  </p>
+/** The notice at the top of a policy, and the date it was last changed. */
+export const PolicyStatus = () => (
+  <div className="text-sm text-ui-fg-subtle">
+    {!POLICIES.approved && (
+      <p className="mb-2 rounded-xl border border-ui-border-strong p-4" data-testid="policy-draft">
+        Draft: this wording hasn&apos;t been approved yet and may change before
+        the shop opens.
+      </p>
+    )}
+    <p>Last updated {POLICIES.updated}</p>
+  </div>
 )
 
-export const ShippingSummary = ({
-  policies,
-  currencyCode,
+export const PolicySection = ({
+  title,
+  children,
 }: {
-  policies: StorePolicies
-  currencyCode: string
+  title: string
+  children: React.ReactNode
 }) => (
-  <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-    <dt className="text-ui-fg-subtle">Delivery charge</dt>
-    <dd>{formatShippingRate(policies.shippingRate, currencyCode)}</dd>
-    <dt className="text-ui-fg-subtle">Preparation time</dt>
-    <dd>{formatBusinessDays(policies.handlingDays)}</dd>
-    <dt className="text-ui-fg-subtle">Delivery time</dt>
-    <dd>{formatBusinessDays(policies.transitDays)} after dispatch</dd>
-  </dl>
+  <section className="flex flex-col gap-3">
+    <h2 className="font-display text-xl text-brand-gold">{title}</h2>
+    {children}
+  </section>
 )
 
-export const PlaceholderNotice = () => (
-  <p className="text-ui-fg-subtle" data-testid="policy-placeholder">
-    This page is a placeholder. The full text will be published before launch.
-  </p>
+export const PolicyList = ({ children }: { children: React.ReactNode }) => (
+  <ul className="flex list-disc flex-col gap-2 pl-5">{children}</ul>
+)
+
+export const PolicyLink = ({
+  href,
+  children,
+}: {
+  href: string
+  children: React.ReactNode
+}) => (
+  <LocalizedClientLink href={href} className="text-brand-gold underline">
+    {children}
+  </LocalizedClientLink>
+)
+
+/** "WhatsApp us on ... or email ..." */
+export const ContactLinks = () => (
+  <>
+    <a
+      href={whatsappLink()}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-brand-gold underline"
+    >
+      WhatsApp us on {BRAND.whatsappDisplay}
+    </a>{" "}
+    or email{" "}
+    <a href={`mailto:${BRAND.email}`} className="break-all text-brand-gold underline">
+      {BRAND.email}
+    </a>
+  </>
 )

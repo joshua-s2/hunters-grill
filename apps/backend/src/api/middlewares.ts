@@ -15,6 +15,7 @@ import {
   PostAdminCateringSettingsSchema,
   PostAdminCateringStatusSchema,
 } from "./admin/catering/validators"
+import { GetAdminCustomerSpendSchema } from "./admin/customer-spend/validators"
 import { PostAdminProductAllergensSchema } from "./admin/products/[id]/allergens/validators"
 import { PostAdminShopRulesSchema } from "./admin/shop-rules/validators"
 import { PostStoreCateringEnquirySchema } from "./store/catering/enquiries/validators"
@@ -97,6 +98,11 @@ export default defineMiddlewares({
       method: ["POST"],
       matcher: "/hooks/catering",
       bodyParser: { preserveRawBody: true },
+    },
+    {
+      method: ["GET"],
+      matcher: "/admin/customer-spend",
+      middlewares: [validateAndTransformQuery(GetAdminCustomerSpendSchema, {})],
     },
     {
       method: ["GET"],

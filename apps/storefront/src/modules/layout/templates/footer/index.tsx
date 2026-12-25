@@ -9,6 +9,7 @@ const linkClass = "transition-colors hover:text-brand-gold"
 const INFO_LINKS = [
   { label: "Delivery", href: "/shipping" },
   { label: "Returns and refunds", href: "/returns" },
+  { label: "Allergens", href: "/allergens" },
   { label: "Terms of service", href: "/terms" },
   { label: "Privacy policy", href: "/privacy" },
   { label: "Contact", href: "/contact" },

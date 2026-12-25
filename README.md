@@ -58,6 +58,12 @@ Payments: set `STRIPE_API_KEY` and `STRIPE_WEBHOOK_SECRET` in `apps/backend/.env
 - Minimum order, dispatch days and delivery area come from Medusa Admin (Settings > Delivery and dispatch). The delivery charge shown on pages is the region's `shipping_rate` metadata, so change it together with the DPD shipping option.
 - Products without a price show "Price on request" with a WhatsApp link. Add a price in Medusa Admin and they can be bought.
 
+## Policy pages
+
+Delivery, returns, allergens, terms and privacy are in `apps/storefront/src/app/[countryCode]/(main)/`. Each shows a draft notice until `approved` is set to `true` in `apps/storefront/src/lib/policies.ts`, which must happen before launch. Change `updated` there whenever the wording changes.
+
+The delivery price, minimum order, dispatch days and cut-off come from the admin, so they stay right by themselves. The privacy page names every company that handles customers' details and every cookie: update it when either changes, for example when adding analytics or error tracking.
+
 ## Payments
 
 Customers can pay by card, Apple Pay, Google Pay, PayPal or Pay by Bank. Cards and PayPal are held at checkout and charged only once the order exists (`apps/backend/src/subscribers/order-placed-capture-payment.ts`), so a refused order never takes money. American Express is refused in Stripe's payment form.
@@ -134,6 +140,14 @@ stripe listen \
 ```
 
 The ways to pay a deposit are the ones turned on in the Stripe Dashboard (Settings > Payment methods), and American Express is only refused by the Radar rule there.
+
+## Customer spending
+
+The admin's **Customer spending** page ranks customers by what they spent in a calendar year, and each customer's own page shows their total by year. It only tracks: there is no reward yet, and customers don't see it.
+
+- Only orders placed while signed in to an account count. Guest orders never do, even if the customer later claims one into their account.
+- The total is money paid less refunds, including delivery. Cancelled orders and catering deposits don't count.
+- Totals are worked out again from the customer's orders each time one is placed, paid, refunded or cancelled, and checked every night at 3am UTC. The rules are in `apps/backend/src/lib/spend.ts`.
 
 ## Packing slips
 

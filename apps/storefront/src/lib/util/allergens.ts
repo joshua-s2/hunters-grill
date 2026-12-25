@@ -21,6 +21,9 @@ const ALLERGENS: Record<string, string> = {
   tree_nuts: "Tree nuts",
 }
 
+/** Their names, for the allergens page. */
+export const ALLERGEN_NAMES = Object.values(ALLERGENS)
+
 type ProductAllergens = {
   contains: string[]
   cereal_types: string | null

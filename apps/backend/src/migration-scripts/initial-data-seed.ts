@@ -113,7 +113,7 @@ export default async function initialDataSeed({
             free_returns: false,
             shipping_rate: 9,
             // Made fresh to order and dispatched within 48 hours.
-            handling_days_min: 1,
+            handling_days_min: 0,
             handling_days_max: 2,
             transit_days_min: 1,
             transit_days_max: 1,
