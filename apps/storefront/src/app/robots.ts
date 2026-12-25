@@ -12,6 +12,8 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
         "/*/cart",
         "/*/checkout",
         "/*/account",
+        "/*/reset-password",
+        "/*/catering/quote/",
         "/*/order/",
         "/buy/",
       ],

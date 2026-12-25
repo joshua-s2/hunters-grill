@@ -6,7 +6,7 @@ import {
   deliveryProblem,
   isPostcodeExcluded,
   isValidRule,
-  itemValueAfterDiscounts,
+  itemValueBeforeDiscounts,
   parseOutwardCode,
   pickDispatchDate,
   ukParts,
@@ -132,7 +132,14 @@ describe("weekdayOf", () => {
 })
 
 describe("candidateDispatchDates", () => {
-  const first = (iso: string, r: ShopRules = rules()) => candidateDispatchDates(new Date(iso), r)[0]
+  const first = (iso: string, r: ShopRules = rules({ lead_days: 1 })) => candidateDispatchDates(new Date(iso), r)[0]
+
+  it("by default sends orders the same day before 12pm, Monday to Thursday", () => {
+    expect(first("2027-02-01T11:59:00Z", rules())).toBe("2027-02-01")
+    expect(first("2027-02-01T12:00:00Z", rules())).toBe("2027-02-02")
+    expect(first("2027-02-04T11:59:00Z", rules())).toBe("2027-02-04")
+    expect(first("2027-02-04T12:00:00Z", rules())).toBe("2027-02-08")
+  })
 
   it("dispatches the next day when ordered before the cut-off", () => {
     expect(first("2027-01-04T10:00:00Z")).toBe("2027-01-05")
@@ -153,11 +160,11 @@ describe("candidateDispatchDates", () => {
   })
 
   it("skips closed dates", () => {
-    expect(first("2027-01-04T10:00:00Z", rules({ closed_dates: ["2027-01-05"] }))).toBe("2027-01-06")
+    expect(first("2027-01-04T10:00:00Z", rules({ lead_days: 1, closed_dates: ["2027-01-05"] }))).toBe("2027-01-06")
   })
 
   it("only returns dispatch weekdays inside the horizon", () => {
-    const dates = candidateDispatchDates(new Date("2027-01-04T10:00:00Z"), rules({ booking_horizon_days: 7 }))
+    const dates = candidateDispatchDates(new Date("2027-01-04T10:00:00Z"), rules({ lead_days: 1, booking_horizon_days: 7 }))
     expect(dates).toEqual(["2027-01-05", "2027-01-06", "2027-01-07", "2027-01-11", "2027-01-12"])
   })
 })
@@ -170,14 +177,19 @@ describe("pickDispatchDate", () => {
     expect(pickDispatchDate(candidates, { "2027-01-05": 100 }, 100)).toBe("2027-01-06")
   })
 
+  it("never fills up without a cap", () => {
+    expect(pickDispatchDate(["2027-01-05"], { "2027-01-05": 5000 }, null)).toBe("2027-01-05")
+    expect(pickDispatchDate([], {}, null)).toBeNull()
+  })
+
   it("returns null when every day in the horizon is full", () => {
     expect(pickDispatchDate(["2027-01-05"], { "2027-01-05": 100 }, 100)).toBeNull()
   })
 })
 
-describe("itemValueAfterDiscounts", () => {
+describe("itemValueBeforeDiscounts", () => {
   it("reads numeric totals", () => {
-    expect(itemValueAfterDiscounts({ item_total: 29.99 })).toBe(29.99)
-    expect(itemValueAfterDiscounts({})).toBe(0)
+    expect(itemValueBeforeDiscounts({ original_item_total: 29.99 })).toBe(29.99)
+    expect(itemValueBeforeDiscounts({})).toBe(0)
   })
 })

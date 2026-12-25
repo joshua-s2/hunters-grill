@@ -1,4 +1,4 @@
-import { BRAND, whatsappLink } from "@lib/brand"
+import { BRAND, COMPANY_DETAILS, whatsappLink } from "@lib/brand"
 import { listShopCategories } from "@lib/data/catalogue"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Logo from "@modules/layout/components/logo"
@@ -59,7 +59,7 @@ export default async function Footer() {
                 </li>
               ))}
               <li>
-                <LocalizedClientLink href="/#events" className={linkClass}>
+                <LocalizedClientLink href="/catering" className={linkClass}>
                   Event catering
                 </LocalizedClientLink>
               </li>
@@ -94,8 +94,9 @@ export default async function Footer() {
             </Column>
           </div>
           <p className="mt-10 text-xs">
-            © {new Date().getFullYear()} {BRAND.legalName}. All rights reserved.
+            © {new Date().getFullYear()} {BRAND.name}. All rights reserved.
           </p>
+          <p className="mt-2 break-words text-xs">{COMPANY_DETAILS}</p>
         </div>
       </footer>
     </>

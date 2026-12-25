@@ -26,6 +26,10 @@ export const formatDispatchDate = (date: string): string =>
     })
     .replace(",", "")
 
+/** "2027-03-06" -> "Saturday 6 March 2027", for dates that may be next year. */
+export const formatFullDate = (date: string): string =>
+  `${formatDispatchDate(date)} ${date.slice(0, 4)}`
+
 /** The customer's own view of the order, which needs no login. */
 export const orderUrl = (
   storefrontUrl: string,

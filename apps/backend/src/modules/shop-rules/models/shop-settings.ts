@@ -12,7 +12,7 @@ const ShopSettings = model.define("shop_settings", {
   dispatch_weekdays: model.array(),
   cutoff_hour: model.number(),
   lead_days: model.number(),
-  daily_order_cap: model.number(),
+  daily_order_cap: model.number().nullable(),
   closed_dates: model.array(),
   booking_horizon_days: model.number(),
 })

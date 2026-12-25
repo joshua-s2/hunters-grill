@@ -1,6 +1,7 @@
 import { escapeHtml, formatGbp } from "./format"
 import {
   heading,
+  highlight,
   layout,
   orderSummary,
   paragraph,
@@ -30,27 +31,32 @@ const moneyLine = (data: CancellationEmailData) => {
 /** Sent when an order is cancelled in the admin. */
 export const orderCancelled = (
   data: CancellationEmailData,
-  _context: EmailContext
+  { storefrontUrl }: EmailContext
 ): RenderedEmail => {
   const greeting = data.first_name ? `Hi ${data.first_name},` : "Hello,"
   const opening = `Your order #${data.display_id} has been cancelled and won't be sent.`
   const money = moneyLine(data)
+  const refunded = data.refunded + (data.previously_refunded ?? 0)
 
   return {
     subject: `Order #${data.display_id} cancelled`,
     html: layout({
+      storefrontUrl,
+      eyebrow: `Order #${data.display_id}`,
+      title: "Your order is cancelled",
       preview: money,
       body: [
         paragraph(escapeHtml(greeting)),
         paragraph(
-          `Your order <strong>#${escapeHtml(data.display_id)}</strong> has been cancelled and won't be sent.`
+          "Your order has been cancelled and won't be sent."
         ),
+        refunded > 0 ? highlight("Refunded", formatGbp(refunded)) : "",
         paragraph(escapeHtml(money)),
         paragraph(
           "If you didn't expect this, or you'd still like the food, reply to this email and we'll sort it out."
         ),
-        heading("Cancelled order"),
-        orderSummary(data),
+        heading("What was cancelled"),
+        orderSummary(data, { refunded, charged: data.charged }),
       ].join("\n"),
     }),
     text: [
@@ -63,7 +69,7 @@ export const orderCancelled = (
       "If you didn't expect this, or you'd still like the food, reply to this email and we'll sort it out.",
       "",
       "Cancelled order:",
-      summaryText(data),
+      summaryText(data, { refunded, charged: data.charged }),
       "",
       textFooter,
     ].join("\n"),

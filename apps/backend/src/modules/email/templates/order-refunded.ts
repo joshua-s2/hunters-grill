@@ -2,6 +2,7 @@ import { escapeHtml, formatGbp, orderUrl } from "./format"
 import {
   button,
   heading,
+  highlight,
   layout,
   orderSummary,
   paragraph,
@@ -28,16 +29,20 @@ export const orderRefunded = (
   return {
     subject: `Refund of ${amount} for order #${data.display_id}`,
     html: layout({
+      storefrontUrl: context.storefrontUrl,
+      eyebrow: `Order #${data.display_id}`,
+      title: "We've sent your refund",
       preview: `We've refunded ${amount} for your order.`,
       body: [
         paragraph(escapeHtml(greeting)),
         paragraph(
-          `We've refunded <strong>${escapeHtml(amount)}</strong> for your order <strong>#${escapeHtml(data.display_id)}</strong>. It usually shows on the card or account you paid with within 5 to 10 working days, depending on your bank.`
+          "Your refund is on its way to the card or account you paid with. It usually shows within 5 to 10 working days, depending on your bank."
         ),
+        highlight("Refunded", amount),
         runningTotal ? paragraph(escapeHtml(runningTotal)) : "",
         button(link, "View your order"),
         heading("Your order"),
-        orderSummary(data),
+        orderSummary(data, { refunded: data.total_refunded }),
       ].join("\n"),
     }),
     text: [
@@ -48,7 +53,7 @@ export const orderRefunded = (
       "",
       `View your order: ${link}`,
       "",
-      summaryText(data),
+      summaryText(data, { refunded: data.total_refunded }),
       "",
       textFooter,
     ].join("\n"),

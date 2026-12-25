@@ -13,7 +13,7 @@ export const PostAdminShopRulesSchema = z.object({
   dispatch_weekdays: z.array(z.enum(WEEKDAYS)).min(1),
   cutoff_hour: z.number().int().min(0).max(23),
   lead_days: z.number().int().min(0).max(14),
-  daily_order_cap: z.number().int().min(1),
+  daily_order_cap: z.number().int().min(1).nullable(),
   closed_dates: z.array(isoDate),
   booking_horizon_days: z.number().int().min(1).max(90),
 })

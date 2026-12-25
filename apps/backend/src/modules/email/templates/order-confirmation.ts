@@ -1,15 +1,16 @@
-import { formatDispatchDate, orderUrl } from "./format"
+import { escapeHtml, formatDispatchDate, orderUrl } from "./format"
 import {
   addressBlock,
   button,
   heading,
+  highlight,
   layout,
   orderSummary,
   paragraph,
+  progress,
   summaryText,
   textFooter,
 } from "./layout"
-import { escapeHtml } from "./format"
 import type { EmailContext, OrderEmailData, RenderedEmail } from "./types"
 
 /** Sent when an order is placed and paid. */
@@ -26,14 +27,25 @@ export const orderConfirmation = (
   return {
     subject: `Order #${data.display_id} confirmed`,
     html: layout({
+      storefrontUrl: context.storefrontUrl,
+      eyebrow: `Order #${data.display_id}`,
+      title: "Thank you for your order",
       preview: `Thank you for your order. ${when}`,
       body: [
         paragraph(escapeHtml(greeting)),
         paragraph(
-          `Thank you for your order <strong>#${escapeHtml(data.display_id)}</strong>. ${escapeHtml(when)}`
+          "We've got your order and we'll email you when it's on its way."
         ),
+        progress(1),
+        data.dispatch_date
+          ? highlight(
+              "We'll send it on",
+              formatDispatchDate(data.dispatch_date),
+              "By DPD's next-day service"
+            )
+          : "",
         button(link, "View your order"),
-        heading("Your order"),
+        heading("What you ordered"),
         orderSummary(data),
         heading("Delivering to"),
         addressBlock(data.address),

@@ -1,6 +1,6 @@
 import { Metadata } from "next"
 
-import { BRAND, whatsappLink } from "@lib/brand"
+import { BRAND, COMPANY_DETAILS, whatsappLink } from "@lib/brand"
 import SocialLinks from "@modules/layout/components/social-links"
 import { PolicyPage } from "@modules/policies/templates"
 
@@ -33,6 +33,7 @@ export default function ContactPage() {
         </a>
       </div>
       <SocialLinks />
+      <p className="text-sm text-ui-fg-subtle">{COMPANY_DETAILS}</p>
     </PolicyPage>
   )
 }

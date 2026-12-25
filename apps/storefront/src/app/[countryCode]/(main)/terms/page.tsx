@@ -1,5 +1,6 @@
 import { Metadata } from "next"
 
+import { COMPANY_DETAILS } from "@lib/brand"
 import { STORE_NAME } from "@lib/util/site"
 import { PlaceholderNotice, PolicyPage } from "@modules/policies/templates"
 
@@ -15,6 +16,9 @@ export default function TermsPage() {
   return (
     <PolicyPage title="Terms of service">
       <PlaceholderNotice />
+      <p>
+        {STORE_NAME} is a trading name of {COMPANY_DETAILS}
+      </p>
       <p>
         By placing an order with {STORE_NAME} you agree to these terms. Prices,
         product availability and shipping options are shown on the product

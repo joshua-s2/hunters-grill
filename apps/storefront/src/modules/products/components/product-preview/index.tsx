@@ -18,7 +18,7 @@ const ProductPreview = ({ product }: { product: HttpTypes.StoreProduct }) => {
   const renderAction = () => {
     if (!cheapestPrice) {
       return (
-        <EnquireButton productTitle={product.title} className="!px-4 !py-2.5" />
+        <EnquireButton productTitle={product.title} className="!px-2 !py-2.5 w-full xsmall:w-auto xsmall:!px-4" />
       )
     }
     if (!variants.some(isVariantInStock)) {
@@ -28,7 +28,7 @@ const ProductPreview = ({ product }: { product: HttpTypes.StoreProduct }) => {
     }
     if (variants.length > 1) {
       return (
-        <LocalizedClientLink href={href} className="btn-gold !px-4 !py-2.5">
+        <LocalizedClientLink href={href} className="btn-gold !px-2 !py-2.5 w-full xsmall:w-auto xsmall:!px-4">
           Choose size
         </LocalizedClientLink>
       )
@@ -51,7 +51,7 @@ const ProductPreview = ({ product }: { product: HttpTypes.StoreProduct }) => {
           className="!rounded-none"
         />
         {category && (
-          <span className="absolute left-2.5 top-2.5 rounded-full bg-brand-gold px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-black">
+          <span className="absolute left-2.5 top-2.5 whitespace-nowrap rounded-full bg-brand-gold px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.02em] xsmall:tracking-[0.08em] text-black">
             {category.name}
           </span>
         )}
@@ -81,7 +81,7 @@ const ProductPreview = ({ product }: { product: HttpTypes.StoreProduct }) => {
               Price on request
             </span>
           )}
-          <div className="relative z-[1]">{renderAction()}</div>
+          <div className="relative z-[1] w-full xsmall:w-auto">{renderAction()}</div>
         </div>
       </div>
     </article>

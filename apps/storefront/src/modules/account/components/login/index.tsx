@@ -54,6 +54,14 @@ const Login = ({ setCurrentView }: Props) => {
           error={message?.state === "error" ? message.error : null}
           data-testid="login-error-message"
         />
+        <button
+          type="button"
+          onClick={() => setCurrentView(LOGIN_VIEW.FORGOT_PASSWORD)}
+          className="mt-3 text-small-regular text-ui-fg-subtle underline"
+          data-testid="forgot-password-button"
+        >
+          Forgot your password?
+        </button>
         <SubmitButton data-testid="sign-in-button" className="w-full mt-6">
           Sign in
         </SubmitButton>

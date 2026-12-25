@@ -1,4 +1,5 @@
-import { BRAND, whatsappLink } from "@lib/brand"
+import { whatsappLink } from "@lib/brand"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 const POINTS = [
   "Tailored menus and serving options",
@@ -45,21 +46,16 @@ const Catering = () => (
         come back with a personalised quotation.
       </p>
       <div className="flex flex-wrap gap-3">
+        <LocalizedClientLink href="/catering" className="btn-gold">
+          Get a quote
+        </LocalizedClientLink>
         <a
           href={whatsappLink(ENQUIRY)}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-gold"
-        >
-          Ask for a quote on WhatsApp
-        </a>
-        <a
-          href={`mailto:${BRAND.email}?subject=${encodeURIComponent(
-            "Event catering enquiry"
-          )}&body=${encodeURIComponent(ENQUIRY)}`}
           className="btn-outline"
         >
-          Ask by email
+          Ask on WhatsApp
         </a>
       </div>
     </div>

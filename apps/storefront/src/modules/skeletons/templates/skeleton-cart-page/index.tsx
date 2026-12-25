@@ -10,10 +10,10 @@ const SkeletonCartPage = () => {
     <div className="py-12">
       <div className="content-container">
         <div className="grid grid-cols-1 small:grid-cols-[1fr_360px] gap-x-40">
-          <div className="flex flex-col p-6 gap-y-6">
+          <div className="flex flex-col py-6 gap-y-6">
             <div className="flex items-start justify-between">
               <div className="flex flex-col gap-y-2">
-                <div className="w-60 h-8 bg-ui-bg-component animate-pulse" />
+                <div className="w-40 xsmall:w-60 h-8 bg-ui-bg-component animate-pulse" />
                 <div className="w-48 h-6 bg-ui-bg-component animate-pulse" />
               </div>
               <div>
@@ -30,14 +30,14 @@ const SkeletonCartPage = () => {
                     <Table.HeaderCell className="!pl-0">
                       <div className="w-10 h-6 bg-ui-bg-component animate-pulse" />
                     </Table.HeaderCell>
-                    <Table.HeaderCell></Table.HeaderCell>
-                    <Table.HeaderCell>
+                    <Table.HeaderCell className="max-xsmall:!px-2"></Table.HeaderCell>
+                    <Table.HeaderCell className="max-xsmall:!px-2">
                       <div className="w-16 h-6 bg-ui-bg-component animate-pulse" />
                     </Table.HeaderCell>
-                    <Table.HeaderCell>
+                    <Table.HeaderCell className="hidden small:table-cell">
                       <div className="w-12 h-6 bg-ui-bg-component animate-pulse" />
                     </Table.HeaderCell>
-                    <Table.HeaderCell className="!pr-0">
+                    <Table.HeaderCell className="!pr-0 max-xsmall:!pl-2">
                       <div className="flex justify-end">
                         <div className="w-12 h-6 bg-ui-bg-component animate-pulse" />
                       </div>

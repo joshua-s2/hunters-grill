@@ -14,7 +14,7 @@ const ExperienceBand = () => (
         flavours, generous hospitality and a memorable grill experience to every
         occasion.
       </p>
-      <LocalizedClientLink href="/#events" className="btn-gold uppercase">
+      <LocalizedClientLink href="/catering" className="btn-gold uppercase">
         Discover event catering
       </LocalizedClientLink>
     </div>

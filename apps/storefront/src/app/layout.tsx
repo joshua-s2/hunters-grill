@@ -1,6 +1,6 @@
 import { BRAND } from "@lib/brand"
 import { getBaseURL } from "@lib/util/env"
-import { Metadata } from "next"
+import { Metadata, Viewport } from "next"
 import { Alfa_Slab_One, Inter } from "next/font/google"
 import "styles/globals.css"
 
@@ -25,9 +25,16 @@ export const metadata: Metadata = {
   description: BRAND.description,
 }
 
+export const viewport: Viewport = {
+  themeColor: "#0b0b0b",
+}
+
 export default function RootLayout(props: { children: React.ReactNode }) {
   return (
+    // Browser extensions add attributes to <html> before React loads. This only
+    // ignores differences on this one tag, so real mismatches still show.
     <html
+      suppressHydrationWarning
       lang="en-GB"
       className={`dark ${display.variable} ${inter.variable}`}
       data-mode="dark"

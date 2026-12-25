@@ -16,7 +16,7 @@ const Hero = () => (
         />
       </div>
       <p className="eyebrow !mb-3.5">Bold flavour. Real African heritage.</p>
-      <h1 className="mx-auto font-display text-[clamp(30px,5vw,72px)] uppercase leading-[1.04]">
+      <h1 className="mx-auto font-display text-[clamp(24px,8.4vw,36px)] xsmall:text-[clamp(30px,5vw,72px)] uppercase leading-[1.04]">
         <span className="bg-gradient-to-b from-brand-light via-brand-gold to-[#9a7418] bg-clip-text text-transparent">
           Authentic flavour.
         </span>
@@ -31,7 +31,7 @@ const Hero = () => (
         <LocalizedClientLink href="/store" className="btn-gold uppercase">
           Shop our products
         </LocalizedClientLink>
-        <LocalizedClientLink href="/#events" className="btn-outline uppercase">
+        <LocalizedClientLink href="/catering" className="btn-outline uppercase">
           Book event catering
         </LocalizedClientLink>
       </div>

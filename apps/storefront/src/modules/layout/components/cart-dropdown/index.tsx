@@ -114,7 +114,7 @@ const CartDropdown = ({
       <Popover className="relative h-full">
         <PopoverButton as="div" className="flex h-full items-center">
           <LocalizedClientLink
-            className="btn-gold gap-x-2 !px-5 !py-2"
+            className="btn-gold gap-x-2 !px-3.5 !py-2 xsmall:!px-5"
             href="/cart"
             data-testid="nav-cart-link"
           >

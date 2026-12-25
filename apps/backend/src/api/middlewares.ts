@@ -9,8 +9,15 @@ import {
   validateAndTransformQuery,
 } from "@medusajs/framework/http"
 import { assertOrderNote } from "../lib/order-note"
+import {
+  GetAdminCateringEnquiriesSchema,
+  PostAdminCateringQuoteSchema,
+  PostAdminCateringSettingsSchema,
+  PostAdminCateringStatusSchema,
+} from "./admin/catering/validators"
 import { PostAdminProductAllergensSchema } from "./admin/products/[id]/allergens/validators"
 import { PostAdminShopRulesSchema } from "./admin/shop-rules/validators"
+import { PostStoreCateringEnquirySchema } from "./store/catering/enquiries/validators"
 import { GetStorePostcodeCheckSchema } from "./store/shop-rules/postcode-check/validators"
 
 const checkOrderNote = (req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) => {
@@ -79,6 +86,37 @@ export default defineMiddlewares({
       method: ["GET"],
       matcher: "/store/shop-rules/postcode-check",
       middlewares: [validateAndTransformQuery(GetStorePostcodeCheckSchema, {})],
+    },
+    {
+      method: ["POST"],
+      matcher: "/store/catering/enquiries",
+      middlewares: [validateAndTransformBody(PostStoreCateringEnquirySchema)],
+    },
+    // Stripe signs the exact bytes it sent, so they're kept for the check.
+    {
+      method: ["POST"],
+      matcher: "/hooks/catering",
+      bodyParser: { preserveRawBody: true },
+    },
+    {
+      method: ["GET"],
+      matcher: "/admin/catering/enquiries",
+      middlewares: [validateAndTransformQuery(GetAdminCateringEnquiriesSchema, {})],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/catering/enquiries/:id/quote",
+      middlewares: [validateAndTransformBody(PostAdminCateringQuoteSchema)],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/catering/enquiries/:id/status",
+      middlewares: [validateAndTransformBody(PostAdminCateringStatusSchema)],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/catering/settings",
+      middlewares: [validateAndTransformBody(PostAdminCateringSettingsSchema)],
     },
   ],
 })

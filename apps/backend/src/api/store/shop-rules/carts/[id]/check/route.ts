@@ -16,7 +16,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     fields: [
       "id",
       "completed_at",
-      "item_total",
+      "original_item_total",
       "shipping_address.postal_code",
       "shipping_address.country_code",
     ],

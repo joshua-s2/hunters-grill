@@ -84,6 +84,8 @@ In production, add a webhook endpoint in the Stripe Dashboard for the same event
 
 Customers get an email when their order is placed, dispatched (marked as shipped with tracking), cancelled or refunded. Each order's page in the admin lists the emails sent for it, with a button to send one again. Emails go through [Resend](https://resend.com) once `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO` and `STOREFRONT_URL` are set and the domain is verified there. Without a key, each email is saved in `apps/backend/.emails` to open in a browser.
 
+Customers who forget their password can ask for a reset link from the sign-in page. The link opens `/reset-password` on the shop, works once and lasts 15 minutes. It is for customers only: admin logins don't get one.
+
 Refund from the order page in the admin, not the Stripe Dashboard: Stripe doesn't tell Medusa about refunds made there, so the customer gets no email.
 
 ## Phone alerts
@@ -113,3 +115,26 @@ Each product's allergen information is entered in the admin, on the product's pa
 ## Order notes
 
 Customers can leave a note of up to 500 characters in their basket. It's kept with the order and shown in the admin on the order's page, in the confirmation email, and on the customer's order page. The phone alert only says there is a note, because ntfy topics are readable by anyone who knows the name.
+
+## Event catering
+
+Customers ask for a quote at `/catering` on the shop. Staff get a phone alert, and the enquiry appears in the admin under **Catering**, where they send a quote with a deposit. The customer gets an email with a link to the quote and pays the deposit on Stripe's own page. Once Stripe confirms it, the enquiry shows as **Booked**, the customer gets a receipt and staff get an alert.
+
+- The usual deposit (50%), when the balance is due (14 days before the event) and how long the deposit can be refunded (up to 14 days before the event) are set at the bottom of the Catering page. Each quote keeps the terms it was sent with. If the event is already within the balance period, the quote form suggests the full amount instead of a deposit.
+- Sending a new quote replaces the old one, and the old payment page stops working. A quote can't change once its deposit is paid.
+- The customer is told when the balance is due, but it is not collected or tracked online. Collect it yourself.
+- To refund a deposit, refund the payment in the Stripe Dashboard (the enquiry shows its payment ID), then close the enquiry.
+
+Deposits have their own Stripe webhook. In production, add an endpoint at `https://<api domain>/hooks/catering` for `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed`, and put its signing secret in `STRIPE_CATERING_WEBHOOK_SECRET`. Locally, forward the same events:
+
+```bash
+stripe listen \
+  --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed \
+  --forward-to localhost:9000/hooks/catering
+```
+
+The ways to pay a deposit are the ones turned on in the Stripe Dashboard (Settings > Payment methods), and American Express is only refused by the Radar rule there.
+
+## Packing slips
+
+Each order's page in the admin has a **Packing slip** panel with a **Print** button. The A4 slip shows the delivery address and phone number, the dispatch day, the customer's note, and each item with its allergens and a box to tick when it's packed. It has no prices, in case the order is a gift. If a product's allergens haven't been entered, the slip says to check before packing, and a cancelled order's slip says not to send it. The layout is in `apps/backend/src/lib/packing-slip/render.ts`.

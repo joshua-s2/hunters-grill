@@ -34,7 +34,8 @@ type ShopRules = {
   dispatch_weekdays: string[]
   cutoff_hour: number
   lead_days: number
-  daily_order_cap: number
+  /** Null means no limit. */
+  daily_order_cap: number | null
   closed_dates: string[]
   booking_horizon_days: number
 }
@@ -94,7 +95,7 @@ const formatRange = ({ from, to, days }: DateRange) =>
 
 const toForm = (rules: ShopRules): FormState => ({
   min_order_amount: String(rules.min_order_amount),
-  daily_order_cap: String(rules.daily_order_cap),
+  daily_order_cap: rules.daily_order_cap === null ? "" : String(rules.daily_order_cap),
   cutoff_hour: String(rules.cutoff_hour),
   lead_days: String(rules.lead_days),
   booking_horizon_days: String(rules.booking_horizon_days),
@@ -105,7 +106,7 @@ const toForm = (rules: ShopRules): FormState => ({
 
 const toRules = (form: FormState): ShopRules => ({
   min_order_amount: Number(form.min_order_amount),
-  daily_order_cap: Number(form.daily_order_cap),
+  daily_order_cap: form.daily_order_cap.trim() ? Number(form.daily_order_cap) : null,
   cutoff_hour: Number(form.cutoff_hour),
   lead_days: Number(form.lead_days),
   booking_horizon_days: Number(form.booking_horizon_days),
@@ -275,7 +276,7 @@ const DeliveryDispatchPage = () => {
           description={
             data.next_dispatch_date
               ? `An order placed now would be dispatched on ${formatDay(data.next_dispatch_date)}.`
-              : "Every dispatch day in the booking window is full. New orders are refused."
+              : "There is no free dispatch day in the booking window. New orders are refused."
           }
         >
           <Table>
@@ -291,10 +292,10 @@ const DeliveryDispatchPage = () => {
                 <Table.Row key={day.date}>
                   <Table.Cell>{formatDay(day.date)}</Table.Cell>
                   <Table.Cell>
-                    {day.booked} of {cap}
+                    {cap === null ? day.booked : `${day.booked} of ${cap}`}
                   </Table.Cell>
                   <Table.Cell>
-                    {day.booked >= cap ? (
+                    {cap === null ? null : day.booked >= cap ? (
                       <Badge color="red" size="2xsmall">Full</Badge>
                     ) : day.booked >= cap * 0.8 ? (
                       <Badge color="orange" size="2xsmall">Nearly full</Badge>
@@ -314,7 +315,7 @@ const DeliveryDispatchPage = () => {
             <Field
               id="min_order_amount"
               label="Minimum order (£)"
-              hint="Food after discounts, not counting delivery."
+              hint="Food before any discounts, not counting delivery."
             >
               <Input
                 id="min_order_amount"
@@ -327,13 +328,14 @@ const DeliveryDispatchPage = () => {
             </Field>
             <Field
               id="daily_order_cap"
-              label="Orders per dispatch day"
-              hint="When a day is full, new orders move to the next dispatch day."
+              label="Most orders per dispatch day (optional)"
+              hint="Leave empty for no limit. With a limit, orders move to the next dispatch day once a day is full."
             >
               <Input
                 id="daily_order_cap"
                 type="number"
                 min={1}
+                placeholder="No limit"
                 value={form.daily_order_cap}
                 onChange={(e) => update("daily_order_cap", e.target.value)}
               />
@@ -384,7 +386,7 @@ const DeliveryDispatchPage = () => {
             <Field
               id="lead_days"
               label="Days to prepare an order"
-              hint="1 means an order before the cut-off can go out the next day."
+              hint="0 means an order before the cut-off goes out the same day. 1 means the next day."
             >
               <Input
                 id="lead_days"

@@ -212,6 +212,10 @@ describe("order cancelled", () => {
     )
 
     expect(email.text).toContain("You haven't been charged.")
+    for (const part of [email.html, email.text]) {
+      expect(part).toContain("Order total")
+      expect(part).not.toContain("Total paid")
+    }
   })
 
   it("mentions an earlier full refund", () => {
@@ -240,6 +244,16 @@ describe("order refunded", () => {
     expect(email.subject).toBe("Refund of £5.00 for order #39")
     expect(email.text).toContain("We've refunded £5.00 for your order #39.")
     expect(email.text).not.toContain("in total")
+  })
+
+  it("shows figures that add up after the refund", () => {
+    const email = renderEmail(EMAIL_TEMPLATES.ORDER_REFUNDED, refund(), context)
+
+    expect(email.text).toContain(
+      "Total paid: £54.00\nRefunded: -£5.00\nPaid after refund: £49.00"
+    )
+    expect(email.html).toContain("&minus;£5.00")
+    expect(email.html).toContain("£49.00")
   })
 
   it("gives the running total after more than one refund", () => {
@@ -308,5 +322,27 @@ describe("toOrderEmailData", () => {
       "SW1A 1AA",
     ])
     expect(data.dispatch_date).toBe("2026-12-17")
+  })
+})
+
+describe("layout", () => {
+  it("shows the shop's logo, with its name if images are off", () => {
+    const { html } = renderEmail(EMAIL_TEMPLATES.ORDER_CONFIRMATION, order(), context)
+    expect(html).toContain('src="https://shop.example/brand/logo-gold.png"')
+    expect(html).toContain('alt="The Hunters&#39; Grill"')
+  })
+})
+
+describe("password reset", () => {
+  it("links to the reset page with the token, and says how long it lasts", () => {
+    const email = renderEmail(
+      EMAIL_TEMPLATES.PASSWORD_RESET,
+      { token: "abc.d+f/g" },
+      context
+    )
+    const link = "https://shop.example/gb/reset-password?token=abc.d%2Bf%2Fg"
+    expect(email.html).toContain(`href="${link}"`)
+    expect(email.text).toContain(link)
+    expect(email.text).toContain("15 minutes")
   })
 })

@@ -3,9 +3,11 @@ import {
   addressBlock,
   button,
   heading,
+  highlight,
   layout,
   orderSummary,
   paragraph,
+  progress,
   summaryText,
   textFooter,
 } from "./layout"
@@ -24,14 +26,23 @@ export const orderDispatched = (
   return {
     subject: `Order #${data.display_id} is on its way`,
     html: layout({
+      storefrontUrl: context.storefrontUrl,
+      eyebrow: `Order #${data.display_id}`,
+      title: "Your food is on its way",
       preview: "Your order has left our kitchen and should arrive tomorrow.",
       body: [
         paragraph(escapeHtml(greeting)),
         paragraph(
-          `Your order <strong>#${escapeHtml(data.display_id)}</strong> has left our kitchen with DPD and should arrive tomorrow.`
+          "Your order has left our kitchen with DPD and should arrive <strong>tomorrow</strong>."
         ),
+        progress(2),
         numbers
-          ? paragraph(`Tracking number: <strong>${escapeHtml(numbers)}</strong>`)
+          ? highlight(
+              data.tracking.length > 1
+                ? "DPD tracking numbers"
+                : "DPD tracking number",
+              numbers
+            )
           : "",
         button(link, tracked?.url ? "Track your parcel" : "View your order"),
         heading("When it arrives"),
@@ -40,7 +51,7 @@ export const orderDispatched = (
         ),
         heading("Delivering to"),
         addressBlock(data.address),
-        heading("Your order"),
+        heading("What you ordered"),
         orderSummary(data),
       ].join("\n"),
     }),

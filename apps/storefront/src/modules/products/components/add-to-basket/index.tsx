@@ -51,7 +51,7 @@ const AddToBasket = ({
         onClick={add}
         disabled={status === "adding"}
         aria-label={`${LABELS[status]}: ${productTitle}`}
-        className="btn-gold whitespace-nowrap !px-4 !py-2.5 disabled:opacity-60"
+        className="btn-gold whitespace-nowrap !px-2 !py-2.5 w-full xsmall:w-auto xsmall:!px-4 disabled:opacity-60"
         data-testid="quick-add-button"
       >
         {LABELS[status]}

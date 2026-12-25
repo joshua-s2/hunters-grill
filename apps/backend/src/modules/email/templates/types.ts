@@ -47,6 +47,30 @@ export type RefundEmailData = OrderEmailData & {
   total_refunded: number
 }
 
+export type PasswordResetEmailData = {
+  /** Signed by Medusa: works once, for 15 minutes. */
+  token: string
+}
+
+/** Money is in pounds. */
+export type CateringEmailData = {
+  display_id: number
+  first_name: string
+  event_type: string
+  /** YYYY-MM-DD */
+  event_date: string
+  guests: number
+  location: string
+  quote_total: number
+  deposit: number
+  quote_message: string | null
+  /** YYYY-MM-DD, or null when it's too close to the event for a refund. */
+  refundable_until: string | null
+  /** YYYY-MM-DD, or null when the rest is due straight away. */
+  balance_due_on: string | null
+  quote_url: string
+}
+
 export type RenderedEmail = {
   subject: string
   html: string

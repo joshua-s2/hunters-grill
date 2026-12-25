@@ -7,7 +7,7 @@ export default async function CountryCodeLayout(props: {
 }) {
   const { countryCode } = await props.params
 
-  // The middleware lets paths with a "." through without checking the country code
+  // The proxy lets paths with a "." through without checking the country code
   if (!(await getRegion(countryCode.toLowerCase()))) {
     notFound()
   }

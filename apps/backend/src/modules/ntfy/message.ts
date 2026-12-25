@@ -1,5 +1,5 @@
 import { MedusaError } from "@medusajs/framework/utils"
-import { formatDispatchDate, formatGbp } from "../email/templates/format"
+import { formatDispatchDate, formatFullDate, formatGbp } from "../email/templates/format"
 
 /** What the new-order alert needs. Kept small: the details live in the admin. */
 export type NewOrderAlertData = {
@@ -15,8 +15,22 @@ export type NewOrderAlertData = {
   has_note?: boolean
 }
 
+/** No name, contact details or location: those stay in the admin. */
+export type CateringAlertData = {
+  enquiry_id: string
+  display_id: number
+  event_type: string
+  /** YYYY-MM-DD */
+  event_date: string
+  guests: number
+  /** In pounds. */
+  deposit: number
+}
+
 export const ALERT_TEMPLATES = {
   NEW_ORDER: "new-order-alert",
+  CATERING_ENQUIRY: "catering-enquiry-alert",
+  CATERING_DEPOSIT: "catering-deposit-alert",
 } as const
 
 /** A phone notification: plain text, as ntfy shows it. */
@@ -67,6 +81,17 @@ export const renderNewOrderAlert = (
   }
 }
 
+const renderCateringAlert = (
+  title: string,
+  data: CateringAlertData,
+  context: { adminUrl: string }
+): RenderedAlert => ({
+  title,
+  message: `${data.event_type}, ${data.guests} guests\n${formatFullDate(data.event_date)}`,
+  url: `${context.adminUrl}/catering/${encodeURIComponent(data.enquiry_id)}`,
+  tags: ["fork_and_knife"],
+})
+
 export const renderAlert = (
   template: string,
   data: Record<string, unknown>,
@@ -75,6 +100,22 @@ export const renderAlert = (
   switch (template) {
     case ALERT_TEMPLATES.NEW_ORDER:
       return renderNewOrderAlert(data as unknown as NewOrderAlertData, context)
+    case ALERT_TEMPLATES.CATERING_ENQUIRY: {
+      const enquiry = data as unknown as CateringAlertData
+      return renderCateringAlert(
+        `New catering enquiry #${enquiry.display_id}`,
+        enquiry,
+        context
+      )
+    }
+    case ALERT_TEMPLATES.CATERING_DEPOSIT: {
+      const enquiry = data as unknown as CateringAlertData
+      return renderCateringAlert(
+        `Catering deposit paid #${enquiry.display_id} · ${formatGbp(enquiry.deposit)}`,
+        enquiry,
+        context
+      )
+    }
     default:
       throw new MedusaError(
         MedusaError.Types.INVALID_DATA,

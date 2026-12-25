@@ -133,5 +133,18 @@ module.exports = defineConfig({
     { resolve: "./src/modules/shop-rules" },
     // Allergens and ingredients for each product.
     { resolve: "./src/modules/allergens" },
+    // Event catering: enquiries, quotes and deposits.
+    {
+      resolve: "./src/modules/catering",
+      options: {
+        stripe_api_key: STRIPE_API_KEY,
+        // `stripe listen` uses one secret for everything, so locally the shop's
+        // own is enough. In production each webhook has its own.
+        stripe_webhook_secret:
+          process.env.STRIPE_CATERING_WEBHOOK_SECRET ||
+          process.env.STRIPE_WEBHOOK_SECRET,
+        storefront_url: process.env.STOREFRONT_URL || "http://localhost:8000",
+      },
+    },
   ],
 })

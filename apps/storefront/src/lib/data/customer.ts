@@ -1,6 +1,7 @@
 "use server"
 
 import { sdk } from "@lib/config"
+import { MIN_PASSWORD_LENGTH } from "@lib/util/password"
 import medusaError from "@lib/util/medusa-error"
 import { HttpTypes } from "@medusajs/types"
 import { FetchError } from "@medusajs/js-sdk"
@@ -244,6 +245,63 @@ export async function confirmEmailVerification(
     return { success: true }
   } catch (error) {
     return { success: false, error: String(error) }
+  }
+}
+
+export type PasswordResetState =
+  | { state: "error"; error: string }
+  | { state: "success" }
+  | null
+
+// Emails a reset link. The answer is the same whether or not the email has an
+// account, so this can't be used to find out who shops here.
+export async function requestPasswordReset(
+  _currentState: unknown,
+  formData: FormData
+): Promise<PasswordResetState> {
+  const identifier = String(formData.get("email") ?? "").trim()
+
+  try {
+    await sdk.auth.resetPassword("customer", "emailpass", { identifier })
+    return { state: "success" }
+  } catch {
+    return {
+      state: "error",
+      error: "We couldn't send the email. Please try again in a moment.",
+    }
+  }
+}
+
+// Saves a new password using the token from the reset email. The token works
+// once, so everything is checked here before it's used.
+export async function resetPassword(
+  _currentState: unknown,
+  formData: FormData
+): Promise<PasswordResetState> {
+  const token = String(formData.get("token") ?? "")
+  const password = String(formData.get("password") ?? "")
+
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return {
+      state: "error",
+      error: `Use at least ${MIN_PASSWORD_LENGTH} characters.`,
+    }
+  }
+  if (password !== formData.get("confirm_password")) {
+    return { state: "error", error: "The two passwords don't match." }
+  }
+
+  try {
+    await sdk.auth.updateProvider("customer", "emailpass", { password }, token)
+    return { state: "success" }
+  } catch (error) {
+    return {
+      state: "error",
+      error:
+        (error as FetchError).status === 401
+          ? "This link has expired or has already been used. Ask for a new one from the sign-in page."
+          : "We couldn't save your new password. Please try again in a moment.",
+    }
   }
 }
 

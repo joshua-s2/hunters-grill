@@ -4,14 +4,14 @@ import {
   candidateDispatchDates,
   deliveryProblem,
   formatGbp,
-  itemValueAfterDiscounts,
+  itemValueBeforeDiscounts,
   pickDispatchDate,
 } from "../../lib/checkout-rules"
 import { SHOP_RULES_MODULE } from "../../modules/shop-rules"
 import ShopRulesModuleService from "../../modules/shop-rules/service"
 
 type OrderableCart = {
-  item_total?: unknown
+  original_item_total?: unknown
   shipping_address?: {
     postal_code?: string | null
     country_code?: string | null
@@ -32,11 +32,11 @@ export async function assertCartCanBeOrdered(
   const service: ShopRulesModuleService = container.resolve(SHOP_RULES_MODULE)
   const rules = await service.getRules()
 
-  const value = itemValueAfterDiscounts(cart)
+  const value = itemValueBeforeDiscounts(cart)
   if (value < rules.min_order_amount) {
     throw new MedusaError(
       MedusaError.Types.NOT_ALLOWED,
-      `The minimum order is ${formatGbp(rules.min_order_amount)} of food, after discounts and before delivery. Your basket comes to ${formatGbp(value)}.`
+      `The minimum order is ${formatGbp(rules.min_order_amount)} of food, before any discounts and delivery. Your basket comes to ${formatGbp(value)}.`
     )
   }
 

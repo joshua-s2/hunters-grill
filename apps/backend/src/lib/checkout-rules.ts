@@ -10,7 +10,7 @@ export const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as con
 export type Weekday = (typeof WEEKDAYS)[number]
 
 export type ShopRules = {
-  /** Minimum value of items after discounts, excluding delivery, in GBP. */
+  /** Minimum value of items before discounts, excluding delivery, in GBP. */
   min_order_amount: number
   /**
    * Postcodes we do not deliver to. Each entry is a postcode area ("BT"),
@@ -21,10 +21,13 @@ export type ShopRules = {
   dispatch_weekdays: Weekday[]
   /** Orders placed before this hour (UK time) count as placed that day. */
   cutoff_hour: number
-  /** Days needed to make an order before it can be dispatched. */
+  /** Days needed to make an order before it can be dispatched. 0 means the same day. */
   lead_days: number
-  /** Maximum orders dispatched on one day. Later orders move to the next dispatch day. */
-  daily_order_cap: number
+  /**
+   * Maximum orders dispatched on one day, after which orders move to the next
+   * dispatch day. Null means no limit.
+   */
+  daily_order_cap: number | null
   /** Dates (YYYY-MM-DD) with no dispatch: holidays, closures. */
   closed_dates: string[]
   /** How far ahead to look for a dispatch day before refusing the order. */
@@ -32,7 +35,8 @@ export type ShopRules = {
 }
 
 /**
- * Defaults agreed in the technical plan, pending the business's answers.
+ * The business's answers: order by 12pm Monday to Thursday for next-day
+ * delivery, and no limit on orders a day.
  * Excluded postcodes: Northern Ireland, Isle of Man, Channel Islands, Isles of
  * Scilly, and the Scottish Highlands and Islands ranges couriers surcharge.
  * Check against the DPD account's rate card before launch.
@@ -51,8 +55,8 @@ export const DEFAULT_SHOP_RULES: ShopRules = {
   ],
   dispatch_weekdays: ["mon", "tue", "wed", "thu"],
   cutoff_hour: 12,
-  lead_days: 1,
-  daily_order_cap: 100,
+  lead_days: 0,
+  daily_order_cap: null,
   closed_dates: [],
   booking_horizon_days: 21,
 }
@@ -198,19 +202,19 @@ export function candidateDispatchDates(now: Date, rules: ShopRules): string[] {
   return dates
 }
 
-/** First candidate date with room under the daily cap, or null if all are full. */
+/** First candidate date with room under the daily cap, if there is one, or null. */
 export function pickDispatchDate(
   candidates: string[],
   bookedByDate: Record<string, number>,
-  cap: number
+  cap: number | null
 ): string | null {
-  return candidates.find((d) => (bookedByDate[d] ?? 0) < cap) ?? null
+  return candidates.find((d) => cap === null || (bookedByDate[d] ?? 0) < cap) ?? null
 }
 
-/** Item value after discounts, excluding delivery. Tax is 0% while not VAT registered. */
-export function itemValueAfterDiscounts(cart: { item_total?: unknown }): number {
+/** Item value before discounts, excluding delivery. Tax is 0% while not VAT registered. */
+export function itemValueBeforeDiscounts(cart: { original_item_total?: unknown }): number {
   // Totals may arrive as numbers or BigNumber objects depending on the caller.
-  return MathBN.convert((cart.item_total ?? 0) as number).toNumber()
+  return MathBN.convert((cart.original_item_total ?? 0) as number).toNumber()
 }
 
 export function formatGbp(amount: number): string {

@@ -111,8 +111,8 @@ export default async function ProductDetails({
         )}
         {rules && (
           <p>
-            The minimum order is {money(rules.min_order_amount)}, before
-            delivery.
+            The minimum order is {money(rules.min_order_amount)}, before any
+            discounts and delivery.
           </p>
         )}
       </Section>
