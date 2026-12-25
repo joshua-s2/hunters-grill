@@ -1,6 +1,7 @@
 import { Metadata } from "next"
 
 import { BRAND, COMPANY_DETAILS } from "@lib/brand"
+import { buildPageMetadata } from "@lib/util/page-metadata"
 import {
   ContactLinks,
   PolicyList,
@@ -12,9 +13,17 @@ import {
 export const dynamic = "force-static"
 export const revalidate = 60
 
-export const metadata: Metadata = {
-  title: "Privacy policy",
-  description: `What ${BRAND.name} does with your personal details, and your rights.`,
+export async function generateMetadata(props: {
+  params: Promise<{ countryCode: string }>
+}): Promise<Metadata> {
+  const { countryCode } = await props.params
+
+  return buildPageMetadata({
+    countryCode,
+    path: "/privacy",
+    title: "Privacy policy",
+    description: `What ${BRAND.name} does with your personal details, and your rights.`,
+  })
 }
 
 const REASONS = [

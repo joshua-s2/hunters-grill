@@ -3,6 +3,7 @@ import { Metadata } from "next"
 import { BRAND, COMPANY_DETAILS } from "@lib/brand"
 import { getShopRules } from "@lib/data/shop-rules"
 import { convertToLocale } from "@lib/util/money"
+import { buildPageMetadata } from "@lib/util/page-metadata"
 import {
   ContactLinks,
   PolicyLink,
@@ -15,9 +16,17 @@ import {
 export const dynamic = "force-static"
 export const revalidate = 60
 
-export const metadata: Metadata = {
-  title: "Terms of service",
-  description: `The terms for buying from ${BRAND.name} and booking event catering.`,
+export async function generateMetadata(props: {
+  params: Promise<{ countryCode: string }>
+}): Promise<Metadata> {
+  const { countryCode } = await props.params
+
+  return buildPageMetadata({
+    countryCode,
+    path: "/terms",
+    title: "Terms of service",
+    description: `The terms for buying from ${BRAND.name} and booking event catering.`,
+  })
 }
 
 export default async function TermsPage() {

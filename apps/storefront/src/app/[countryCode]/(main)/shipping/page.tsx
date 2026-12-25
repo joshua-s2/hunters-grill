@@ -4,6 +4,7 @@ import { getLiveShopRules } from "@lib/data/shop-rules"
 import { getStorePolicies } from "@lib/data/store-policies"
 import { formatHour, formatWeekdays } from "@lib/util/dispatch"
 import { convertToLocale } from "@lib/util/money"
+import { buildPageMetadata } from "@lib/util/page-metadata"
 import DispatchEstimate from "@modules/cart/components/dispatch-estimate"
 import PostcodeCheck from "@modules/cart/components/postcode-check"
 import {
@@ -18,9 +19,17 @@ import {
 // Shows the next dispatch date, which a saved copy of the page could get wrong.
 export const dynamic = "force-dynamic"
 
-export const metadata: Metadata = {
-  title: "Delivery",
-  description: "Where we deliver, what it costs and when your order arrives.",
+export async function generateMetadata(props: {
+  params: Promise<{ countryCode: string }>
+}): Promise<Metadata> {
+  const { countryCode } = await props.params
+
+  return buildPageMetadata({
+    countryCode,
+    path: "/shipping",
+    title: "Delivery",
+    description: "Where we deliver, what it costs and when your order arrives.",
+  })
 }
 
 export default async function ShippingPage(props: {

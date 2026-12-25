@@ -19,10 +19,11 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(getBaseURL()),
   title: {
-    default: BRAND.name,
-    template: `%s | ${BRAND.name}`,
+    default: BRAND.searchName,
+    template: `%s | ${BRAND.searchName}`,
   },
   description: BRAND.description,
+  openGraph: { type: "website", siteName: BRAND.name, locale: "en_GB" },
 }
 
 export const viewport: Viewport = {

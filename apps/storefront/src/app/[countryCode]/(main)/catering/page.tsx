@@ -1,12 +1,21 @@
 import { Metadata } from "next"
 
 import { whatsappLink } from "@lib/brand"
+import { buildPageMetadata } from "@lib/util/page-metadata"
 import EnquiryForm from "@modules/catering/components/enquiry-form"
 
-export const metadata: Metadata = {
-  title: "Event catering",
-  description:
-    "African-inspired grill catering for weddings, birthdays, parties and corporate events. Tell us about your event and get a quote.",
+export async function generateMetadata(props: {
+  params: Promise<{ countryCode: string }>
+}): Promise<Metadata> {
+  const { countryCode } = await props.params
+
+  return buildPageMetadata({
+    countryCode,
+    path: "/catering",
+    title: "African BBQ event catering",
+    description:
+      "African-inspired grill catering for weddings, birthdays, parties and corporate events. Tell us about your event and get a quote.",
+  })
 }
 
 export default function CateringPage() {

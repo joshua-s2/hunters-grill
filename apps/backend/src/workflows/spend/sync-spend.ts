@@ -36,7 +36,7 @@ const findTotalsStep = createStep(
 )
 
 // Nothing to undo: running it again always gives the right total.
-const updateTotalsStep = createStep(
+export const updateTotalsStep = createStep(
   "update-totals",
   async (totals: CustomerYear[], { container }) => {
     const query = container.resolve(ContainerRegistrationKeys.QUERY)
@@ -46,6 +46,14 @@ const updateTotalsStep = createStep(
     for (const { customer_id, year } of totals) {
       // Two events for one customer at once must not save an older total last.
       await locking.execute(`spend:${customer_id}`, async () => {
+        const [saved] = await service.listCustomerYearSpends({ customer_id, year }, { take: 1 })
+        if (await service.isOptedOut(customer_id)) {
+          if (saved) {
+            await service.deleteCustomerYearSpends(saved.id)
+          }
+          return
+        }
+
         const { data: orders } = await query.graph({
           entity: "order",
           fields: ["id", "status", "is_draft_order", "transactions.amount"],
@@ -67,7 +75,6 @@ const updateTotalsStep = createStep(
           orders as SpendOrder[],
           new Set(transfers.map(({ order_id }) => order_id as string))
         )
-        const [saved] = await service.listCustomerYearSpends({ customer_id, year }, { take: 1 })
         if (saved) {
           await service.updateCustomerYearSpends({ id: saved.id, ...total })
         } else if (total.order_count) {

@@ -77,16 +77,30 @@ export const buildShippingDetails = (
 export const buildReturnPolicy = (
   policies: StorePolicies,
   countryCode: string
-) => ({
-  "@type": "MerchantReturnPolicy",
-  applicableCountry: countryCode.toUpperCase(),
-  returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-  merchantReturnDays: policies.returnWindowDays,
-  returnMethod: "https://schema.org/ReturnByMail",
-  returnFees: policies.freeReturns
-    ? "https://schema.org/FreeReturn"
-    : "https://schema.org/ReturnFeesCustomerResponsibility",
-})
+) => {
+  const policy = {
+    "@type": "MerchantReturnPolicy",
+    applicableCountry: countryCode.toUpperCase(),
+  }
+
+  // No return window means goods can't be sent back, which has its own value.
+  if (!policies.returnWindowDays) {
+    return {
+      ...policy,
+      returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+    }
+  }
+
+  return {
+    ...policy,
+    returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+    merchantReturnDays: policies.returnWindowDays,
+    returnMethod: "https://schema.org/ReturnByMail",
+    returnFees: policies.freeReturns
+      ? "https://schema.org/FreeReturn"
+      : "https://schema.org/ReturnFeesCustomerResponsibility",
+  }
+}
 
 export const buildRegionsReturnPolicies = (regions: HttpTypes.StoreRegion[]) =>
   regions.flatMap((region) => {

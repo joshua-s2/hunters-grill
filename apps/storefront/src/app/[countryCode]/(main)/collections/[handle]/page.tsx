@@ -2,6 +2,7 @@ import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { getCollectionByHandle } from "@lib/data/collections"
+import { buildPageMetadata } from "@lib/util/page-metadata"
 import CollectionTemplate from "@modules/collections/templates"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 import { parseOptionValueIds } from "@lib/util/product-option-filters"
@@ -25,12 +26,12 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     notFound()
   }
 
-  const metadata = {
+  return buildPageMetadata({
+    countryCode: params.countryCode,
+    path: `/collections/${collection.handle}`,
     title: collection.title,
-    description: `${collection.title} collection`,
-  } as Metadata
-
-  return metadata
+    description: `${collection.title}, made fresh and frozen for delivery to mainland Great Britain.`,
+  })
 }
 
 export default async function CollectionPage(props: Props) {

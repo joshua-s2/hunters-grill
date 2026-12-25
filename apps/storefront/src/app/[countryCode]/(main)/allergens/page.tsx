@@ -1,6 +1,7 @@
 import { Metadata } from "next"
 
 import { ALLERGEN_NAMES } from "@lib/util/allergens"
+import { buildPageMetadata } from "@lib/util/page-metadata"
 import {
   ContactLinks,
   PolicyList,
@@ -12,10 +13,18 @@ import {
 export const dynamic = "force-static"
 export const revalidate = 60
 
-export const metadata: Metadata = {
-  title: "Allergens",
-  description:
-    "How we show the 14 major allergens, and what to do if you have an allergy.",
+export async function generateMetadata(props: {
+  params: Promise<{ countryCode: string }>
+}): Promise<Metadata> {
+  const { countryCode } = await props.params
+
+  return buildPageMetadata({
+    countryCode,
+    path: "/allergens",
+    title: "Allergens",
+    description:
+      "How we show the 14 major allergens, and what to do if you have an allergy.",
+  })
 }
 
 export default function AllergensPage() {

@@ -64,6 +64,12 @@ Delivery, returns, allergens, terms and privacy are in `apps/storefront/src/app/
 
 The delivery price, minimum order, dispatch days and cut-off come from the admin, so they stay right by themselves. The privacy page names every company that handles customers' details and every cookie: update it when either changes, for example when adding analytics or error tracking.
 
+## Search engines
+
+- Page titles end with `searchName` from `apps/storefront/src/lib/brand.ts`. New public pages should build their title, description and sharing details with `buildPageMetadata` in `apps/storefront/src/lib/util/page-metadata.ts`, and be added to `apps/storefront/src/app/sitemap.ts`.
+- The home page describes the business as an online store with no address, because customers can't visit. Keep it matching the Google Business Profile.
+- `NEXT_PUBLIC_BASE_URL` must be the live address when the storefront is built. The main address of every page and the sitemap use it.
+
 ## Payments
 
 Customers can pay by card, Apple Pay, Google Pay, PayPal or Pay by Bank. Cards and PayPal are held at checkout and charged only once the order exists (`apps/backend/src/subscribers/order-placed-capture-payment.ts`), so a refused order never takes money. American Express is refused in Stripe's payment form.
@@ -147,6 +153,7 @@ The admin's **Customer spending** page ranks customers by what they spent in a c
 
 - Only orders placed while signed in to an account count. Guest orders never do, even if the customer later claims one into their account.
 - The total is money paid less refunds, including delivery. Cancelled orders and catering deposits don't count.
+- If a customer asks us to stop, switch it off in **Yearly spend** on their page. That deletes their totals. Switching it on again works them out from their orders.
 - Totals are worked out again from the customer's orders each time one is placed, paid, refunded or cancelled, and checked every night at 3am UTC. The rules are in `apps/backend/src/lib/spend.ts`.
 
 ## Packing slips

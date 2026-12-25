@@ -2,7 +2,14 @@ import { HttpTypes } from "@medusajs/types"
 import { isVariantInStock } from "./inventory"
 import { convertToLocale } from "./money"
 import { getPricedVariants } from "./product-structured-data"
-import { formatBusinessDays, getRegionPolicies } from "./store-policies"
+import { formatBusinessDays, getRegionPolicies, StorePolicies } from "./store-policies"
+
+const formatReturns = ({ returnWindowDays, freeReturns }: StorePolicies) =>
+  returnWindowDays
+    ? `within ${returnWindowDays} days of delivery, ${
+        freeReturns ? "free return shipping" : "return shipping paid by the customer"
+      }`
+    : "not accepted, because the food is perishable. Faulty or wrong items are refunded or replaced"
 
 export const renderProductMarkdown = ({
   product,
@@ -30,9 +37,7 @@ export const renderProductMarkdown = ({
           ? "free"
           : convertToLocale({ amount: policies.shippingRate, currency_code: currency })
       }, ships in ${formatBusinessDays(policies.handlingDays)}, delivery ${formatBusinessDays(policies.transitDays)}
-- Returns: within ${policies.returnWindowDays} days of delivery, ${
-        policies.freeReturns ? "free return shipping" : "return shipping paid by the customer"
-      }`
+- Returns: ${formatReturns(policies)}`
     : ""
 
   const variants = getPricedVariants(product)

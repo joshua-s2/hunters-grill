@@ -3,9 +3,10 @@ import { Metadata } from "next"
 import { BRAND } from "@lib/brand"
 import { listCatalogue } from "@lib/data/catalogue"
 import { getRegion, listRegions } from "@lib/data/regions"
+import { buildPageMetadata } from "@lib/util/page-metadata"
 import { toJsonLd } from "@lib/util/product-structured-data"
-import { getSiteOrigin, listCountryCodes, STORE_NAME } from "@lib/util/site"
-import { buildRegionsReturnPolicies } from "@lib/util/store-policies"
+import { getSiteOrigin, listCountryCodes } from "@lib/util/site"
+import { buildSiteStructuredData } from "@lib/util/site-structured-data"
 import Catering from "@modules/home/components/catering"
 import ExperienceBand from "@modules/home/components/experience-band"
 import Favourites from "@modules/home/components/favourites"
@@ -25,11 +26,17 @@ export async function generateMetadata(props: {
   const { countryCode } = await props.params
   const [origin, regions] = await Promise.all([getSiteOrigin(), listRegions()])
 
-  return {
-    title: { absolute: `${BRAND.name} | ${BRAND.tagline}` },
+  const metadata = await buildPageMetadata({
+    countryCode,
+    path: "",
+    title: "Suya and African BBQ delivered",
     description: BRAND.description,
+  })
+
+  return {
+    ...metadata,
     alternates: {
-      canonical: `${origin}/${countryCode}`,
+      ...metadata.alternates,
       languages: {
         ...Object.fromEntries(
           listCountryCodes(regions).map((code) => [
@@ -60,35 +67,7 @@ export default async function Home(props: {
 
   const [origin, regions] = await Promise.all([getSiteOrigin(), listRegions()])
   const homeUrl = `${origin}/${countryCode}`
-  const returnPolicies = buildRegionsReturnPolicies(regions)
-  const structuredData = [
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      name: STORE_NAME,
-      url: origin,
-      logo: `${origin}/brand/logo-colour.png`,
-      email: BRAND.email,
-      sameAs: [BRAND.instagram, BRAND.tiktok],
-      ...(returnPolicies.length
-        ? { hasMerchantReturnPolicy: returnPolicies }
-        : {}),
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      name: STORE_NAME,
-      url: homeUrl,
-      potentialAction: {
-        "@type": "SearchAction",
-        target: {
-          "@type": "EntryPoint",
-          urlTemplate: `${homeUrl}/search?q={search_term_string}`,
-        },
-        "query-input": "required name=search_term_string",
-      },
-    },
-  ]
+  const structuredData = buildSiteStructuredData({ origin, homeUrl, regions })
 
   return (
     <>

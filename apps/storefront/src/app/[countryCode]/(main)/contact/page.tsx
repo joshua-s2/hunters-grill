@@ -1,15 +1,24 @@
 import { Metadata } from "next"
 
 import { BRAND, COMPANY_DETAILS, whatsappLink } from "@lib/brand"
+import { buildPageMetadata } from "@lib/util/page-metadata"
 import SocialLinks from "@modules/layout/components/social-links"
 import { PolicyPage } from "@modules/policies/templates"
 
 export const dynamic = "force-static"
 export const revalidate = 60
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: `How to contact ${BRAND.name}.`,
+export async function generateMetadata(props: {
+  params: Promise<{ countryCode: string }>
+}): Promise<Metadata> {
+  const { countryCode } = await props.params
+
+  return buildPageMetadata({
+    countryCode,
+    path: "/contact",
+    title: "Contact",
+    description: `Contact ${BRAND.name} by WhatsApp or email about an order, delivery or catering for your event.`,
+  })
 }
 
 export default function ContactPage() {

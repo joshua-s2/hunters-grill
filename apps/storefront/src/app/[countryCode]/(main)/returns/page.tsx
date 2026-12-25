@@ -1,5 +1,6 @@
 import { Metadata } from "next"
 
+import { buildPageMetadata } from "@lib/util/page-metadata"
 import {
   ContactLinks,
   PolicyLink,
@@ -12,10 +13,18 @@ import {
 export const dynamic = "force-static"
 export const revalidate = 60
 
-export const metadata: Metadata = {
-  title: "Returns and refunds",
-  description:
-    "What to do if something is wrong with your order, and how to cancel.",
+export async function generateMetadata(props: {
+  params: Promise<{ countryCode: string }>
+}): Promise<Metadata> {
+  const { countryCode } = await props.params
+
+  return buildPageMetadata({
+    countryCode,
+    path: "/returns",
+    title: "Returns and refunds",
+    description:
+      "What to do if something is wrong with your order, and how to cancel.",
+  })
 }
 
 export default function ReturnsPage() {

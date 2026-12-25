@@ -1,5 +1,6 @@
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
+import { BRAND } from "@lib/brand"
 import { listProducts } from "@lib/data/products"
 import { getRegion, listRegions } from "@lib/data/regions"
 import ProductTemplate from "@modules/products/templates"
@@ -10,7 +11,9 @@ import {
   getPricedVariants,
   toJsonLd,
 } from "@lib/util/product-structured-data"
+import { SHARE_IMAGE } from "@lib/util/page-metadata"
 import { getSiteOrigin, listCountryCodes, STORE_NAME } from "@lib/util/site"
+import { buildBreadcrumbs } from "@lib/util/site-structured-data"
 
 type Props = {
   params: Promise<{ countryCode: string; handle: string }>
@@ -56,10 +59,12 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       types: { "text/markdown": `${productUrl}.md` },
     },
     openGraph: {
-      title: `${product.title} | ${STORE_NAME}`,
+      siteName: STORE_NAME,
+      locale: "en_GB",
+      title: `${product.title} | ${BRAND.searchName}`,
       description,
       url: productUrl,
-      images: product.thumbnail ? [product.thumbnail] : [],
+      images: [product.thumbnail || SHARE_IMAGE],
     },
   }
 }
@@ -121,12 +126,24 @@ export default async function ProductPage(props: Props) {
   }
 
   const origin = await getSiteOrigin()
-  const structuredData = buildProductStructuredData({
-    product: pricedProduct,
-    region,
-    countryCode: params.countryCode,
-    productUrl: `${origin}/${params.countryCode}/products/${pricedProduct.handle}`,
-  })
+  const homeUrl = `${origin}/${params.countryCode}`
+  const productPath = `/products/${pricedProduct.handle}`
+  const category = pricedProduct.categories?.[0]
+  const structuredData = [
+    buildProductStructuredData({
+      product: pricedProduct,
+      region,
+      countryCode: params.countryCode,
+      productUrl: `${homeUrl}${productPath}`,
+    }),
+    buildBreadcrumbs(homeUrl, [
+      { name: "Shop", path: "/store" },
+      ...(category
+        ? [{ name: category.name, path: `/categories/${category.handle}` }]
+        : []),
+      { name: pricedProduct.title, path: productPath },
+    ]),
+  ]
 
   return (
     <>

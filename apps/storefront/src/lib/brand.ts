@@ -1,6 +1,8 @@
 /** Business details shown across the shop. Change them here, not in the pages. */
 export const BRAND = {
   name: "The Hunters' Grill",
+  /** Used in page titles, so people searching for the UK shop can tell it apart. */
+  searchName: "The Hunters' Grill UK",
   /** Must match the Companies House register exactly. */
   legalName: "The Hunters Grill Group Limited",
   companyNumber: "12174316",
