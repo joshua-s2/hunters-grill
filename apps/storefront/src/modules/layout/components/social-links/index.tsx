@@ -40,7 +40,7 @@ const SocialLinks = () => (
           aria-label={label}
           target="_blank"
           rel="noopener noreferrer"
-          className="grid h-11 w-11 place-items-center rounded-full border-[1.5px] border-brand-gold text-brand-gold transition-colors hover:bg-brand-gold hover:text-black"
+          className="grid h-11 w-11 place-items-center rounded-full border-[1.5px] border-brand-gold text-brand-gold transition-colors hover:bg-brand-gold hover:text-brand-on-gold"
         >
           <svg
             viewBox="0 0 24 24"

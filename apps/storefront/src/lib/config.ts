@@ -1,12 +1,14 @@
 import { getLocaleHeader } from "@lib/util/get-locale-header"
 import Medusa, { FetchArgs, FetchInput } from "@medusajs/js-sdk"
 
-// Defaults to standard port for Medusa server
-let MEDUSA_BACKEND_URL = "http://localhost:9000"
-
-if (process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL) {
-  MEDUSA_BACKEND_URL = process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL
-}
+// The browser calls the backend at its public address. On the server, the
+// storefront can reach it directly (MEDUSA_INTERNAL_URL, set in production to
+// the backend container), which skips Cloudflare and Caddy. The variable isn't
+// NEXT_PUBLIC_, so browser code never sees it.
+const MEDUSA_BACKEND_URL =
+  (typeof window === "undefined" && process.env.MEDUSA_INTERNAL_URL) ||
+  process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ||
+  "http://localhost:9000"
 
 export const sdk = new Medusa({
   baseUrl: MEDUSA_BACKEND_URL,

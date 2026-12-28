@@ -26,7 +26,7 @@ const Favourites = ({
 }) => (
   <section id="shop" className="content-container py-16">
     <p className="eyebrow">From our grill to your table</p>
-    <h2 className="section-title mb-2 uppercase">Shop our favourites</h2>
+    <h2 className="section-title mb-2">Shop our favourites</h2>
     <p className="mb-6 text-ui-fg-subtle">
       Explore the flavours you love, ready to enjoy at home.
     </p>

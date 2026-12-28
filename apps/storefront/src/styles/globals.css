@@ -3,52 +3,74 @@
 @import "tailwindcss/utilities";
 
 /*
- * Black and gold theme. These override the Medusa UI preset's dark tokens, so
- * every `ui-*` class in the shop picks up the brand colours.
+ * Sleek, light theme from the colours of the full-colour logo: white pages,
+ * brown text, chilli red-orange for actions and saffron for highlights.
+ * These override the Medusa UI preset's tokens, so every `ui-*` class in the
+ * shop picks them up. (html:root outranks the preset's own :root.)
  */
 @layer base {
-  html.dark {
-    color-scheme: dark;
-    accent-color: #d4a537;
+  html:root {
+    color-scheme: light;
+    accent-color: #c63b17;
 
-    --bg-base: #0b0b0b;
-    --bg-base-hover: #1c1c1c;
-    --bg-base-pressed: #262626;
-    --bg-subtle: #161616;
-    --bg-subtle-hover: #1f1f1f;
-    --bg-subtle-pressed: #262626;
-    --bg-component: #1f1f1f;
-    --bg-component-hover: #2a2a2a;
-    --bg-field: #0f0f0f;
-    --bg-field-hover: #171717;
-    --bg-disabled: #1f1f1f;
-    --bg-highlight: #2a210a;
-    --bg-interactive: #d4a537;
-    --bg-overlay: rgba(0, 0, 0, 0.72);
+    --bg-base: #ffffff;
+    --bg-base-hover: #faf6f0;
+    --bg-base-pressed: #f3ebdf;
+    --bg-subtle: #faf7f2;
+    --bg-subtle-hover: #f5efe6;
+    --bg-subtle-pressed: #efe6d8;
+    --bg-component: #f7f1e8;
+    --bg-component-hover: #f0e7da;
+    --bg-field: #ffffff;
+    --bg-field-hover: #fcfaf7;
+    --bg-disabled: #f2ede6;
+    --bg-highlight: #fde3ae;
+    --bg-interactive: #c63b17;
+    --bg-overlay: rgba(22, 17, 14, 0.45);
 
-    --fg-base: #f4efe6;
-    --fg-subtle: #b8af9f;
-    --fg-muted: #968d7d;
-    --fg-disabled: #625c50;
-    --fg-interactive: #d4a537;
-    --fg-interactive-hover: #f0cf7a;
-    --fg-on-inverted: #0b0b0b;
+    --fg-base: #3d1a0e;
+    --fg-subtle: #6b4535;
+    --fg-muted: #8a6a58;
+    --fg-disabled: #b9a594;
+    --fg-interactive: #c63b17;
+    --fg-interactive-hover: #a83013;
+    --fg-on-color: #ffffff;
+    --fg-on-inverted: #ffffff;
 
-    --border-base: #2a2a2a;
-    --border-strong: #454545;
-    --border-interactive: #d4a537;
+    --border-base: #eee4d6;
+    --border-strong: #dccbb2;
+    --border-interactive: #c63b17;
 
-    --borders-interactive-with-active: 0 0 0 1px #d4a537,
-      0 0 0 4px rgba(212, 165, 55, 0.25);
-    --borders-interactive-with-focus: 0 0 0 1px #d4a537,
-      0 0 0 4px rgba(212, 165, 55, 0.35);
-    --borders-focus: 0 0 0 1px #0b0b0b, 0 0 0 3px rgba(212, 165, 55, 0.8);
+    --borders-interactive-with-active: 0 0 0 1px #c63b17,
+      0 0 0 4px rgba(198, 59, 23, 0.2);
+    --borders-interactive-with-focus: 0 0 0 1px #c63b17,
+      0 0 0 4px rgba(198, 59, 23, 0.3);
+    --borders-focus: 0 0 0 1px #ffffff, 0 0 0 3px rgba(198, 59, 23, 0.8);
+
+    /*
+     * Brand colours as "R G B", for the brand-* classes in tailwind.config.js.
+     * gold is the main brand colour (chilli) and light its darker hover shade.
+     */
+    --brand-gold: 198 59 23;
+    --brand-light: 168 48 19;
+    --brand-ember: 238 122 28;
+    /* Secondary text */
+    --brand-cream: 92 58 42;
+    /* Pale panels: soot the palest, tint a little warmer */
+    --brand-soot: 250 247 242;
+    --brand-tint: 255 238 200;
+    --brand-card: 255 255 255;
+    --brand-saffron: 246 178 27;
+    /* The near-black of the dark band and top bar */
+    --brand-ink: 22 17 14;
+    /* Text on a brand-gold background */
+    --brand-on-gold: 255 255 255;
 
     scroll-padding-top: 90px;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    html.dark {
+    html:root {
       scroll-behavior: smooth;
     }
   }
@@ -57,19 +79,8 @@
     @apply bg-ui-bg-base text-ui-fg-base font-sans antialiased;
   }
 
-  /* Faint logo behind the page */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0.05;
-    background: url("/brand/logo-gold.png") center / min(80vw, 820px) no-repeat;
-  }
-
   :focus-visible {
-    outline: 2px solid #d4a537;
+    outline: 2px solid rgb(var(--brand-gold));
     outline-offset: 2px;
   }
 }
@@ -107,9 +118,9 @@
   select:-webkit-autofill,
   select:-webkit-autofill:hover,
   select:-webkit-autofill:focus {
-    border: 1px solid #2a2a2a;
-    -webkit-text-fill-color: #f4efe6;
-    -webkit-box-shadow: 0 0 0px 1000px #0f0f0f inset;
+    border: 1px solid #eee4d6;
+    -webkit-text-fill-color: #3d1a0e;
+    -webkit-box-shadow: 0 0 0px 1000px #ffffff inset;
     transition: background-color 5000s ease-in-out 0s;
   }
 
@@ -126,41 +137,44 @@
     @apply max-w-[1228px] w-full mx-auto px-4 xsmall:px-6;
   }
 
+  /* Main action: chilli-to-orange gradient with a soft glow */
   .btn-gold {
-    @apply inline-flex items-center justify-center rounded-full border-[1.5px] border-brand-gold bg-brand-gold px-6 py-3 text-sm font-bold text-black transition-colors hover:border-brand-light hover:bg-brand-light;
+    @apply inline-flex items-center justify-center rounded-full border border-transparent bg-brand-gold bg-gradient-to-br from-[#d4401a] to-[#ee7a1c] px-6 py-3 text-sm font-bold text-brand-on-gold shadow-[0_10px_28px_-10px_rgba(212,64,26,0.6)] transition hover:-translate-y-px hover:shadow-[0_14px_34px_-10px_rgba(212,64,26,0.7)];
   }
 
   .btn-outline {
-    @apply inline-flex items-center justify-center rounded-full border-[1.5px] border-brand-gold px-6 py-3 text-sm font-bold text-brand-gold transition-colors hover:bg-brand-gold hover:text-black;
+    @apply inline-flex items-center justify-center rounded-full border border-[#e6dccd] bg-white/70 px-6 py-3 text-sm font-bold text-ui-fg-base backdrop-blur transition-colors hover:border-brand-gold hover:bg-white hover:text-brand-gold;
   }
 
   /* Small spaced-out label above a section heading */
   .eyebrow {
-    @apply mb-2 text-xs font-bold uppercase tracking-[0.25em] text-brand-gold;
+    @apply mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-brand-gold;
   }
 
   .section-title {
-    @apply font-display text-[clamp(26px,4vw,38px)] font-normal leading-tight text-brand-gold;
+    @apply font-display text-[clamp(26px,4vw,38px)] leading-tight text-brand-gold;
   }
 
-  .zigzag {
-    height: 14px;
-    opacity: 0.85;
-    background: linear-gradient(135deg, #d4a537 25%, transparent 25%) -7px 0,
-      linear-gradient(225deg, #d4a537 25%, transparent 25%) -7px 0,
-      linear-gradient(315deg, #d4a537 25%, transparent 25%),
-      linear-gradient(45deg, #d4a537 25%, transparent 25%);
-    background-size: 14px 14px;
+  /* Thin gradient rule between sections */
+  .section-rule {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(198, 59, 23, 0.45),
+      rgba(246, 178, 27, 0.6),
+      transparent
+    );
   }
 
-  /* Glowing-coals background, used where a product has no photo yet */
+  /* Soft warm glow, used where a product has no photo yet */
   .ember-glow {
     background: radial-gradient(
-        circle at 50% 118%,
-        rgba(224, 89, 42, 0.6),
-        transparent 62%
+        circle at 50% 120%,
+        rgba(238, 122, 28, 0.22),
+        transparent 60%
       ),
-      radial-gradient(circle at 30% 18%, #6b4410, #140d04 76%);
+      radial-gradient(circle at 30% 15%, #ffffff, #f7f0e6 75%);
   }
 
   .text-xsmall-regular {
@@ -213,5 +227,13 @@
 
   .text-3xl-semi {
     @apply text-[32px] leading-[44px] font-semibold;
+  }
+}
+
+@layer utilities {
+  /* Sora headings: semibold with tight letter spacing */
+  .font-display {
+    font-weight: 600;
+    letter-spacing: -0.035em;
   }
 }

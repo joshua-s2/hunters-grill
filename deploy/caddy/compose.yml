@@ -1,0 +1,24 @@
+# Caddy in front of both copies of the shop. On the server:
+#   cd deploy/caddy && docker compose up -d
+# It uses the host's network so it can listen on the Tailscale address and
+# reach each copy on 127.0.0.1.
+name: caddy
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    network_mode: host
+    env_file: ./caddy.env
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./shop.caddy:/etc/caddy/shop.caddy:ro
+      - ./certs:/certs:ro
+      # For the *.ts.net certificate
+      - /var/run/tailscale/tailscaled.sock:/var/run/tailscale/tailscaled.sock
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

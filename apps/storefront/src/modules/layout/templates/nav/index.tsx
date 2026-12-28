@@ -10,10 +10,10 @@ import { NAV_LINKS } from "@modules/layout/nav-links"
 export default function Nav() {
   return (
     <>
-      <p className="bg-gradient-to-r from-[#8a6414] via-brand-gold to-[#8a6414] px-3 py-2 text-center text-[10px] font-bold uppercase tracking-[0.03em] text-black xsmall:tracking-[0.1em] small:text-xs small:tracking-[0.22em]">
+      <p className="bg-brand-ink px-3 py-2 text-center text-[10px] font-semibold uppercase tracking-[0.03em] text-white/75 xsmall:tracking-[0.1em] small:text-xs small:tracking-[0.22em]">
         Authentic African flavour &nbsp;·&nbsp; Made with passion
       </p>
-      <header className="sticky inset-x-0 top-0 z-50 border-b border-ui-border-base bg-ui-bg-base/95 backdrop-blur">
+      <header className="sticky inset-x-0 top-0 z-50 border-b border-ui-border-base bg-white/70 backdrop-blur-xl backdrop-saturate-150">
         <nav
           className="content-container flex h-[72px] items-center gap-x-3 xsmall:gap-x-5"
           aria-label="Main"

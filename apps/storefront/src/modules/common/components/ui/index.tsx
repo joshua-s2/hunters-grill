@@ -42,7 +42,7 @@ export const Heading = forwardRef<HTMLHeadingElement, HeadingProps>(
       <Component
         ref={ref}
         className={clsx(
-          "font-display font-normal",
+          "font-display",
           Component === "h1" && "text-3xl",
           Component === "h2" && "text-2xl",
           Component === "h3" && "text-xl",
@@ -84,7 +84,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         className={clsx(
           "inline-flex gap-2 items-center justify-center rounded-full font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
           variant === "primary" &&
-            "bg-brand-gold text-black hover:bg-brand-light",
+            "bg-brand-gold text-brand-on-gold hover:bg-brand-light",
           variant === "secondary" &&
             "bg-ui-bg-base text-ui-fg-base border border-ui-border-base hover:bg-ui-bg-base-hover",
           variant === "transparent" && "bg-transparent hover:bg-ui-bg-base-hover",

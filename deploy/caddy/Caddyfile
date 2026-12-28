@@ -1,0 +1,59 @@
+# Caddy for the whole server: both copies of the shop and both admins.
+# Settings come from caddy.env (caddy.env.template). Setup: deploy/README.md.
+{
+	servers {
+		# Cloudflare's addresses (https://www.cloudflare.com/ips/), so logs and
+		# Medusa see the customer's address rather than Cloudflare's.
+		trusted_proxies static 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+		client_ip_headers CF-Connecting-IP
+	}
+}
+
+import shop.caddy
+
+# Public sites answer only Cloudflare: the origin certificate is Cloudflare's,
+# and every request must carry Cloudflare's client certificate ("Authenticated
+# Origin Pulls"), so nobody can reach the server directly by its IP.
+# They listen only on the public addresses; the admins have the Tailscale one.
+(cloudflare_only) {
+	bind {$PUBLIC_IPS}
+	tls /certs/origin.pem /certs/origin-key.pem {
+		client_auth {
+			mode require_and_verify
+			trust_pool file /certs/cloudflare-origin-pull-ca.pem
+		}
+	}
+}
+
+{$SHOP_DOMAIN}, www.{$SHOP_DOMAIN} {
+	import cloudflare_only
+	@www host www.{$SHOP_DOMAIN}
+	redir @www https://{$SHOP_DOMAIN}{uri} permanent
+	import shop 127.0.0.1:9000 127.0.0.1:8000
+}
+
+# Staging: Stripe test mode, behind a password and hidden from search engines.
+# Stripe's webhooks can't send a password, so /hooks/ skips it.
+staging.{$SHOP_DOMAIN} {
+	import cloudflare_only
+	header X-Robots-Tag "noindex, nofollow"
+	@visitor not path /hooks/*
+	basic_auth @visitor {
+		{$STAGING_USER} {$STAGING_PASSWORD_HASH}
+	}
+	import shop 127.0.0.1:9100 127.0.0.1:8100
+}
+
+# The admins, reachable only on the server's Tailscale address. Caddy gets the
+# *.ts.net certificate from Tailscale itself.
+{$ADMIN_HOST} {
+	bind {$TAILSCALE_IP}
+	redir / /app
+	reverse_proxy 127.0.0.1:9000
+}
+
+{$ADMIN_HOST}:8443 {
+	bind {$TAILSCALE_IP}
+	redir / /app
+	reverse_proxy 127.0.0.1:9100
+}

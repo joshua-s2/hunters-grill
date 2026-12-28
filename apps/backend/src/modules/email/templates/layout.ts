@@ -5,16 +5,22 @@ import type { OrderEmailData } from "./types"
 // Emails can't use the site's stylesheet, so styles are inline. Tables lay it
 // out because many email apps still ignore modern CSS. The <style> block only
 // adjusts phones: apps that drop it still get a readable email.
-const GOLD = "#d4a537"
-/** Gold text on white: the brand gold is too pale to read there. */
-const DARK_GOLD = "#80590c"
-const INK = "#1a1712"
-const MUTED = "#665e52"
-const LINE = "#e9e2d5"
-const TINT = "#fbf5e6"
-const PAGE = "#f3eee4"
+// The shop's colours (apps/storefront/src/styles/globals.css).
+const CHILLI = "#c63b17"
+const SAFFRON = "#f6b21b"
+const INK = "#3d1a0e"
+const MUTED = "#6b4535"
+const LINE = "#eee4d6"
+const TINT = "#fff4dc"
+const PAGE = "#faf7f2"
+/** The near-black of the shop's top bar, for the footer */
+const DARK = "#16110e"
 const FONT = "Helvetica, Arial, sans-serif"
-const SERIF = "Georgia, 'Times New Roman', serif"
+// Sora is the shop's heading font. Few email apps have it, so it falls back
+// to a clean system sans-serif.
+const HEADING = "Sora, 'Helvetica Neue', Helvetica, Arial, sans-serif"
+/** Chilli to orange, like the shop's buttons. Apps that drop gradients show CHILLI. */
+const GRADIENT = "linear-gradient(135deg,#d4401a,#ee7a1c)"
 
 const TABLE = `role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"`
 
@@ -23,17 +29,17 @@ export const paragraph = (html: string) =>
 
 /** The one thing to do. Full width on phones. */
 export const button = (href: string, label: string) =>
-  `<table role="presentation" class="full" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0"><tr><td align="center" bgcolor="${GOLD}" style="background:${GOLD};border-radius:999px"><a href="${escapeHtml(href)}" style="display:block;padding:15px 32px;font:bold 16px/1.2 ${FONT};color:#000;text-decoration:none">${escapeHtml(label)}</a></td></tr></table>`
+  `<table role="presentation" class="full" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0"><tr><td align="center" bgcolor="${CHILLI}" style="background-color:${CHILLI};background-image:${GRADIENT};border-radius:999px"><a href="${escapeHtml(href)}" style="display:block;padding:15px 32px;font:bold 16px/1.2 ${FONT};color:#ffffff;text-decoration:none">${escapeHtml(label)}</a></td></tr></table>`
 
 export const heading = (text: string) =>
-  `<h2 style="margin:32px 0 12px;padding-top:24px;border-top:1px solid ${LINE};font:bold 20px/1.3 ${SERIF};color:${INK}">${escapeHtml(text)}</h2>`
+  `<h2 style="margin:32px 0 12px;padding-top:24px;border-top:1px solid ${LINE};font:600 20px/1.3 ${HEADING};letter-spacing:-0.3px;color:${INK}">${escapeHtml(text)}</h2>`
 
 const label = (text: string) =>
-  `<p style="margin:0 0 4px;font:bold 12px/1.4 ${FONT};letter-spacing:1px;text-transform:uppercase;color:${DARK_GOLD}">${escapeHtml(text)}</p>`
+  `<p style="margin:0 0 4px;font:bold 12px/1.4 ${FONT};letter-spacing:1.5px;text-transform:uppercase;color:${CHILLI}">${escapeHtml(text)}</p>`
 
 /** The fact the customer opened the email for, e.g. the dispatch day. */
 export const highlight = (title: string, value: string, note?: string) =>
-  `<table ${TABLE} style="margin:24px 0"><tr><td bgcolor="${TINT}" style="background:${TINT};border-left:4px solid ${GOLD};padding:16px 20px">${label(title)}<p style="margin:0;font:bold 20px/1.4 ${FONT};color:${INK};word-break:break-word">${escapeHtml(value)}</p>${note ? `<p style="margin:4px 0 0;font:14px/1.5 ${FONT};color:${MUTED}">${escapeHtml(note)}</p>` : ""}</td></tr></table>`
+  `<table ${TABLE} style="margin:24px 0"><tr><td bgcolor="${TINT}" style="background:${TINT};border-left:4px solid ${SAFFRON};border-radius:0 12px 12px 0;padding:16px 20px">${label(title)}<p style="margin:0;font:bold 20px/1.4 ${FONT};color:${INK};word-break:break-word">${escapeHtml(value)}</p>${note ? `<p style="margin:4px 0 0;font:14px/1.5 ${FONT};color:${MUTED}">${escapeHtml(note)}</p>` : ""}</td></tr></table>`
 
 const STEPS = ["Order placed", "On its way", "Delivered"]
 
@@ -41,7 +47,7 @@ const STEPS = ["Order placed", "On its way", "Delivered"]
 export const progress = (done: number) =>
   `<table ${TABLE} style="margin:24px 0"><tr>${STEPS.map((step, index) => {
     const reached = index < done
-    return `<td width="33%" valign="top" style="padding:0 ${index < 2 ? 6 : 0}px 0 0"><div style="height:4px;line-height:4px;font-size:0;background:${reached ? GOLD : LINE}">&nbsp;</div><p style="margin:8px 0 0;font:${reached ? "bold " : ""}13px/1.4 ${FONT};color:${reached ? INK : MUTED}">${step}</p></td>`
+    return `<td width="33%" valign="top" style="padding:0 ${index < 2 ? 6 : 0}px 0 0"><div style="height:4px;line-height:4px;font-size:0;background:${reached ? CHILLI : LINE}">&nbsp;</div><p style="margin:8px 0 0;font:${reached ? "bold " : ""}13px/1.4 ${FONT};color:${reached ? INK : MUTED}">${step}</p></td>`
   }).join("")}</tr></table>`
 
 const row = (name: string, value: string, strong = false) =>
@@ -109,7 +115,7 @@ const contactText = `Questions? Reply to this email or WhatsApp us on ${BRAND.wh
 
 export const textFooter = `${contactText}\n\n${COMPANY_DETAILS}`
 
-/** Wraps an email's body in the black-and-gold frame. */
+/** Wraps an email's body in the shop's frame: white card, dark footer. */
 export const layout = ({
   preview,
   eyebrow,
@@ -132,10 +138,11 @@ export const layout = ({
 <body style="margin:0;padding:0;background:${PAGE}">
 <div style="display:none;max-height:0;overflow:hidden">${escapeHtml(preview)}${"&#847;&zwnj;&nbsp;".repeat(60)}</div>
 <table ${TABLE} bgcolor="${PAGE}" style="background:${PAGE}"><tr><td class="outer" align="center" style="padding:32px 12px">
-<table ${TABLE} style="max-width:600px">
-<tr><td align="center" bgcolor="#0b0b0b" style="background:#0b0b0b;padding:20px;border-bottom:4px solid ${GOLD}"><a href="${escapeHtml(storefrontUrl)}" style="text-decoration:none;font:bold 24px ${SERIF};color:${GOLD}"><img src="${escapeHtml(storefrontUrl)}/brand/logo-gold.png" width="184" height="96" alt="${escapeHtml(BRAND.name)}" style="display:block;border:0;font:bold 24px ${SERIF};color:${GOLD}"></a></td></tr>
-<tr><td class="pad" bgcolor="#ffffff" style="background:#fff;padding:36px 40px">${eyebrow ? label(eyebrow) : ""}<h1 class="title" style="margin:0 0 20px;font:bold 32px/1.2 ${SERIF};color:${INK}">${escapeHtml(title)}</h1>
+<table ${TABLE} style="max-width:600px;border:1px solid ${LINE};border-radius:16px;overflow:hidden">
+<tr><td align="center" bgcolor="#ffffff" style="background:#ffffff;padding:24px 20px 20px"><a href="${escapeHtml(storefrontUrl)}" style="text-decoration:none;font:600 24px ${HEADING};color:${INK}"><img src="${escapeHtml(storefrontUrl)}/brand/logo-colour.png" width="164" height="80" alt="${escapeHtml(BRAND.name)}" style="display:block;border:0;font:600 24px ${HEADING};color:${INK}"></a></td></tr>
+<tr><td height="3" bgcolor="${CHILLI}" style="height:3px;line-height:3px;font-size:0;background-color:${CHILLI};background-image:linear-gradient(90deg,${CHILLI},${SAFFRON})">&nbsp;</td></tr>
+<tr><td class="pad" bgcolor="#ffffff" style="background:#ffffff;padding:36px 40px">${eyebrow ? label(eyebrow) : ""}<h1 class="title" style="margin:0 0 20px;font:600 32px/1.15 ${HEADING};letter-spacing:-0.8px;color:${INK}">${escapeHtml(title)}</h1>
 ${body}</td></tr>
-<tr><td class="pad" align="center" bgcolor="#0b0b0b" style="background:#0b0b0b;padding:28px 40px"><p style="margin:0 0 8px;font:bold 16px/1.5 ${FONT};color:#f4efe6">Questions? We're happy to help.</p><p style="margin:0 0 20px;font:15px/1.6 ${FONT};color:#d8cfbd">Reply to this email or <a href="https://wa.me/${BRAND.whatsappNumber}" style="color:${GOLD}">WhatsApp us on ${BRAND.whatsappDisplay}</a></p><p style="margin:0;font:13px/1.6 ${FONT};color:#b8af9f"><a href="${escapeHtml(storefrontUrl)}" style="color:#b8af9f">Visit the shop</a> &nbsp;&middot;&nbsp; <a href="${BRAND.instagram}" style="color:#b8af9f">Instagram</a><br>${escapeHtml(COMPANY_DETAILS)}</p></td></tr>
+<tr><td class="pad" align="center" bgcolor="${DARK}" style="background:${DARK};padding:28px 40px"><p style="margin:0 0 8px;font:600 16px/1.5 ${HEADING};color:#ffffff">Questions? We're happy to help.</p><p style="margin:0 0 20px;font:15px/1.6 ${FONT};color:#d9cfc4">Reply to this email or <a href="https://wa.me/${BRAND.whatsappNumber}" style="color:${SAFFRON}">WhatsApp us on ${BRAND.whatsappDisplay}</a></p><p style="margin:0;font:13px/1.6 ${FONT};color:#a8988a"><a href="${escapeHtml(storefrontUrl)}" style="color:#a8988a">Visit the shop</a> &nbsp;&middot;&nbsp; <a href="${BRAND.instagram}" style="color:#a8988a">Instagram</a><br>${escapeHtml(COMPANY_DETAILS)}</p></td></tr>
 </table></td></tr></table>
 </body></html>`

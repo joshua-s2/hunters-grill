@@ -1,3 +1,4 @@
+const path = require("path")
 const checkEnvVariables = require("./check-env-variables")
 
 checkEnvVariables()
@@ -13,6 +14,12 @@ const S3_PATHNAME = process.env.MEDUSA_CLOUD_S3_PATHNAME
  */
 const nextConfig = {
   reactStrictMode: true,
+  // Docker builds a self-contained server (apps/storefront/Dockerfile). It
+  // traces files from the repo root, because dependencies live there.
+  ...(process.env.NEXT_OUTPUT_STANDALONE === "true" && {
+    output: "standalone",
+    outputFileTracingRoot: path.join(__dirname, "../.."),
+  }),
   async headers() {
     return [
       {

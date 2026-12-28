@@ -28,7 +28,7 @@ const SideMenu = () => {
       <Dialog open={isOpen} onClose={close} className="relative z-[75]">
         <div className="fixed inset-0 bg-ui-bg-overlay" aria-hidden="true" />
         <DialogPanel
-          className="fixed inset-y-0 right-0 flex w-[min(360px,100%)] flex-col border-l border-ui-border-base bg-[#111] p-6"
+          className="fixed inset-y-0 right-0 flex w-[min(360px,100%)] flex-col border-l border-ui-border-base bg-white p-6 shadow-[0_0_60px_-20px_rgba(61,26,14,0.4)]"
           data-testid="nav-menu-popup"
         >
           <div className="flex items-center justify-between">

@@ -1,0 +1,43 @@
+name: Deploy to the server
+description: Joins the tailnet, copies the deploy scripts and runs deploy.sh for one copy of the shop.
+
+inputs:
+  stack:
+    description: production or staging
+    required: true
+  host:
+    description: The server over Tailscale SSH, e.g. deploy@hunters-grill
+    required: true
+  known-hosts:
+    description: The server's line for ~/.ssh/known_hosts
+    required: true
+  ts-oauth-client-id:
+    required: true
+  ts-oauth-secret:
+    required: true
+  registry-token:
+    description: Lets the server pull this run's images; it expires with the run
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+      with:
+        oauth-client-id: ${{ inputs.ts-oauth-client-id }}
+        oauth-secret: ${{ inputs.ts-oauth-secret }}
+        tags: tag:ci
+    - shell: bash
+      env:
+        HOST: ${{ inputs.host }}
+        KNOWN_HOSTS: ${{ inputs.known-hosts }}
+        STACK: ${{ inputs.stack }}
+        TAG: ${{ github.sha }}
+        ACTOR: ${{ github.actor }}
+        REGISTRY_TOKEN: ${{ inputs.registry-token }}
+      run: |
+        mkdir -p ~/.ssh && printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+        rsync -a deploy/compose.yml deploy/stack.sh deploy/deploy.sh deploy/scripts "$HOST:/opt/hunters-grill/deploy/"
+        printf '%s' "$REGISTRY_TOKEN" | ssh "$HOST" docker login ghcr.io --username "$ACTOR" --password-stdin
+        ssh "$HOST" /opt/hunters-grill/deploy/deploy.sh "$STACK" "$TAG"
+        ssh "$HOST" docker logout ghcr.io

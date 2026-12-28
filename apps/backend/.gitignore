@@ -27,3 +27,6 @@ build
 
 # Local email previews (no RESEND_API_KEY)
 .emails
+
+# Uploaded images when R2 is not configured
+/static

@@ -40,7 +40,7 @@ const ProductPreview = ({ product }: { product: HttpTypes.StoreProduct }) => {
 
   return (
     <article
-      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-ui-border-base bg-brand-card transition duration-200 hover:-translate-y-1 hover:border-brand-gold hover:shadow-[0_14px_40px_rgba(212,165,55,0.18)]"
+      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#f0e8dc] bg-brand-card transition duration-200 hover:-translate-y-1 shadow-[0_1px_2px_rgba(61,26,14,0.04),0_10px_30px_-18px_rgba(61,26,14,0.25)] hover:border-brand-gold/40 hover:shadow-[0_18px_40px_-18px_rgba(198,59,23,0.35)]"
       data-testid="product-wrapper"
     >
       <div className="relative">
@@ -51,7 +51,7 @@ const ProductPreview = ({ product }: { product: HttpTypes.StoreProduct }) => {
           className="!rounded-none"
         />
         {category && (
-          <span className="absolute left-2.5 top-2.5 whitespace-nowrap rounded-full bg-brand-gold px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.02em] xsmall:tracking-[0.08em] text-black">
+          <span className="absolute left-2.5 top-2.5 whitespace-nowrap rounded-full bg-brand-gold px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.02em] xsmall:tracking-[0.08em] text-brand-on-gold">
             {category.name}
           </span>
         )}

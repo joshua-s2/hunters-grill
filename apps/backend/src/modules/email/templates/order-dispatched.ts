@@ -28,7 +28,7 @@ export const orderDispatched = (
     html: layout({
       storefrontUrl: context.storefrontUrl,
       eyebrow: `Order #${data.display_id}`,
-      title: "Your food is on its way",
+      title: "Your order is on its way",
       preview: "Your order has left our kitchen and should arrive tomorrow.",
       body: [
         paragraph(escapeHtml(greeting)),

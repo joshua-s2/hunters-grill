@@ -1,0 +1,103 @@
+# One copy of the shop: production or staging. Run it through deploy/stack.sh,
+# which picks the env file and the project name, e.g.
+#   deploy/stack.sh staging up -d
+# Caddy (deploy/caddy) sits in front of both copies.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # Saved to disk: Redis holds queued jobs (emails, alerts) and admin sessions.
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Store API and admin. Caddy reaches it on 127.0.0.1:BACKEND_PORT.
+  server:
+    image: ${BACKEND_IMAGE:?}:${IMAGE_TAG:?}
+    restart: unless-stopped
+    env_file: ./${STACK}.env
+    environment: &backend-env
+      NODE_ENV: production
+      # No TLS: Postgres is only reachable on this project's own Docker network.
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?ssl_mode=disable
+      REDIS_URL: redis://redis:6379
+      MEDUSA_WORKER_MODE: server
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:?}:9000"
+    volumes:
+      - uploads:/app/apps/backend/.medusa/server/static
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # Background jobs: emails, phone alerts, scheduled tasks. Not reachable from outside.
+  worker:
+    image: ${BACKEND_IMAGE:?}:${IMAGE_TAG:?}
+    restart: unless-stopped
+    env_file: ./${STACK}.env
+    environment:
+      <<: *backend-env
+      MEDUSA_WORKER_MODE: worker
+      DISABLE_MEDUSA_ADMIN: "true"
+    volumes:
+      - uploads:/app/apps/backend/.medusa/server/static
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  storefront:
+    image: ${STOREFRONT_IMAGE:?}:${IMAGE_TAG:?}
+    restart: unless-stopped
+    environment:
+      # Server-side calls go straight to the backend container.
+      MEDUSA_INTERNAL_URL: http://server:9000
+    ports:
+      - "127.0.0.1:${STOREFRONT_PORT:?}:8000"
+    depends_on:
+      server:
+        condition: service_healthy
+
+  # Database migrations, run by the deploy script before new containers start:
+  #   deploy/stack.sh production run --rm migrate
+  migrate:
+    image: ${BACKEND_IMAGE:?}:${IMAGE_TAG:?}
+    profiles: ["migrate"]
+    env_file: ./${STACK}.env
+    environment:
+      <<: *backend-env
+    command: ["medusa", "db:migrate"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  redisdata:
+  uploads:

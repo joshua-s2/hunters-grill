@@ -11,22 +11,22 @@ const PartyBand = ({ platters }: { platters: HttpTypes.StoreProduct[] }) => {
   }
 
   return (
-    <section className="border-y border-ui-border-base bg-brand-soot bg-[radial-gradient(700px_360px_at_90%_50%,rgba(224,89,42,0.3),transparent_70%)] py-20">
+    <section className="border-y border-ui-border-base bg-brand-soot bg-[radial-gradient(700px_360px_at_90%_50%,rgba(238,122,28,0.16),transparent_70%)] py-20">
       <div className="content-container grid items-center gap-11 small:grid-cols-[1.2fr_1fr]">
         <div>
           <p className="eyebrow">Feasts for the freezer</p>
-          <h2 className="font-display text-[clamp(30px,3.8vw,48px)] uppercase leading-[1.04] text-brand-gold">
+          <h2 className="font-display text-[clamp(30px,3.8vw,48px)] leading-[1.04] text-brand-gold">
             Planning a party?
             <br />
             Stock the freezer.
           </h2>
-          <p className="mb-7 mt-5 max-w-[520px] text-[17px] text-brand-cream">
+          <p className="mb-7 mt-5 max-w-[520px] text-[17px] text-ui-fg-subtle">
             Our grill party platters are made to feed the whole crowd. Order
             ahead and keep them in the freezer until you need them.
           </p>
           <LocalizedClientLink
             href={`/categories/${PARTY_CATEGORY}`}
-            className="btn-gold uppercase"
+            className="btn-gold"
           >
             Order party platters
           </LocalizedClientLink>
@@ -36,7 +36,7 @@ const PartyBand = ({ platters }: { platters: HttpTypes.StoreProduct[] }) => {
             <li key={product.id}>
               <LocalizedClientLink
                 href={`/products/${product.handle}`}
-                className="flex items-center justify-between gap-4 rounded-2xl border border-brand-gold bg-black/45 px-5 py-4 transition-colors hover:bg-brand-tint"
+                className="flex items-center justify-between gap-4 rounded-2xl border border-ui-border-base bg-white px-5 py-4 shadow-[0_10px_30px_-18px_rgba(61,26,14,0.35)] transition-colors hover:border-brand-gold"
               >
                 <span>
                   <span className="block font-display text-[26px] leading-tight text-brand-light">

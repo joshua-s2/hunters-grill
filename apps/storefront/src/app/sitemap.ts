@@ -16,6 +16,10 @@ const STATIC_PATHS = [
 ]
 const PAGE_SIZE = 200
 
+// Built on request: products change without a redeploy, and the backend
+// isn't reachable while the Docker image is built.
+export const dynamic = "force-dynamic"
+
 type Page<T> = { items: T[]; count: number }
 
 async function listAll<T>(fetchPage: (offset: number) => Promise<Page<T>>) {

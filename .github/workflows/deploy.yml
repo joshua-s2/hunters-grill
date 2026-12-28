@@ -1,0 +1,134 @@
+# Builds the images and deploys them. Every push to main goes to staging.
+# Production is a manual run ("Run workflow", tick "Deploy to production"),
+# and waits for approval in the production environment. Setup: deploy/README.md.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      production:
+        description: Deploy to production too
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One deploy at a time; a newer push waits rather than cancelling one half done.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}/hunters-grill
+
+jobs:
+  backend-image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: apps/backend/Dockerfile
+          push: true
+          tags: ${{ env.IMAGE_PREFIX }}-backend:${{ github.sha }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+
+  # The storefront's public settings are built into it, so each copy of the
+  # shop has its own image. These values are public (they're in the browser
+  # code), so they're repository variables, not secrets.
+  storefront-image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        stack: [staging, production]
+    steps:
+      - name: Skip production unless it's being deployed
+        id: wanted
+        run: echo "build=${{ matrix.stack == 'staging' || inputs.production == true }}" >> "$GITHUB_OUTPUT"
+      - if: steps.wanted.outputs.build == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: steps.wanted.outputs.build == 'true'
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - if: steps.wanted.outputs.build == 'true'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - if: steps.wanted.outputs.build == 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: apps/storefront/Dockerfile
+          push: true
+          tags: ${{ env.IMAGE_PREFIX }}-storefront-${{ matrix.stack }}:${{ github.sha }}
+          cache-from: type=gha,scope=storefront-${{ matrix.stack }}
+          cache-to: type=gha,scope=storefront-${{ matrix.stack }},mode=max
+          build-args: |
+            NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=${{ matrix.stack == 'production' && vars.PRODUCTION_PUBLISHABLE_KEY || vars.STAGING_PUBLISHABLE_KEY }}
+            NEXT_PUBLIC_MEDUSA_BACKEND_URL=${{ matrix.stack == 'production' && vars.PRODUCTION_URL || vars.STAGING_URL }}
+            NEXT_PUBLIC_BASE_URL=${{ matrix.stack == 'production' && vars.PRODUCTION_URL || vars.STAGING_URL }}
+            NEXT_PUBLIC_STRIPE_KEY=${{ matrix.stack == 'production' && vars.PRODUCTION_STRIPE_KEY || vars.STAGING_STRIPE_KEY }}
+
+  deploy-staging:
+    needs: [backend-image, storefront-image]
+    runs-on: ubuntu-latest
+    environment: staging
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/deploy
+        with:
+          stack: staging
+          host: ${{ vars.DEPLOY_HOST }}
+          known-hosts: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+          ts-oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          ts-oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          registry-token: ${{ secrets.GITHUB_TOKEN }}
+
+  deploy-production:
+    if: inputs.production == true
+    needs: [deploy-staging]
+    runs-on: ubuntu-latest
+    # Set "Required reviewers" on this environment, so a person approves it.
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/deploy
+        with:
+          stack: production
+          host: ${{ vars.DEPLOY_HOST }}
+          known-hosts: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+          ts-oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          ts-oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          registry-token: ${{ secrets.GITHUB_TOKEN }}

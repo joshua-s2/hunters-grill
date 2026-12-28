@@ -90,7 +90,7 @@ stripe listen \
   --forward-to localhost:9000/hooks/payment/stripe_stripe
 ```
 
-In production, add a webhook endpoint in the Stripe Dashboard for the same events, pointing at `https://<api domain>/hooks/payment/stripe_stripe`, and use its own signing secret. The ways to pay are listed in `STRIPE_SESSION_DATA` in `apps/storefront/src/lib/constants.tsx`, where "card" includes Apple Pay and Google Pay. Every one must be turned on in the live Stripe account too, or Stripe rejects all payments. Apple Pay and Google Pay also need the shop's domain registered in Stripe (Settings > Payment method domains) and only appear over HTTPS.
+In production, add a webhook endpoint in the Stripe Dashboard for the same events, pointing at `https://thehuntersgrill.co.uk/hooks/payment/stripe_stripe`, and use its own signing secret. The ways to pay are listed in `STRIPE_SESSION_DATA` in `apps/storefront/src/lib/constants.tsx`, where "card" includes Apple Pay and Google Pay. Every one must be turned on in the live Stripe account too, or Stripe rejects all payments. Apple Pay and Google Pay also need the shop's domain registered in Stripe (Settings > Payment method domains) and only appear over HTTPS.
 
 ## Order emails
 
@@ -137,7 +137,7 @@ Customers ask for a quote at `/catering` on the shop. Staff get a phone alert, a
 - The customer is told when the balance is due, but it is not collected or tracked online. Collect it yourself.
 - To refund a deposit, refund the payment in the Stripe Dashboard (the enquiry shows its payment ID), then close the enquiry.
 
-Deposits have their own Stripe webhook. In production, add an endpoint at `https://<api domain>/hooks/catering` for `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed`, and put its signing secret in `STRIPE_CATERING_WEBHOOK_SECRET`. Locally, forward the same events:
+Deposits have their own Stripe webhook. In production, add an endpoint at `https://thehuntersgrill.co.uk/hooks/catering` for `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed`, and put its signing secret in `STRIPE_CATERING_WEBHOOK_SECRET`. Locally, forward the same events:
 
 ```bash
 stripe listen \
@@ -159,3 +159,7 @@ The admin's **Customer spending** page ranks customers by what they spent in a c
 ## Packing slips
 
 Each order's page in the admin has a **Packing slip** panel with a **Print** button. The A4 slip shows the delivery address and phone number, the dispatch day, the customer's note, and each item with its allergens and a box to tick when it's packed. It has no prices, in case the order is a gift. If a product's allergens haven't been entered, the slip says to check before packing, and a cancelled order's slip says not to send it. The layout is in `apps/backend/src/lib/packing-slip/render.ts`.
+
+## Production
+
+The shop runs on one server with Docker: production and a staging copy, behind Caddy and Cloudflare, with the admin reachable only over Tailscale. Pushes to `main` deploy to staging; production is deployed by hand from GitHub Actions. Setting up the server, backups and rollbacks: [deploy/README.md](deploy/README.md).

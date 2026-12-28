@@ -5,7 +5,7 @@ const Story = () => (
   >
     <div className="mx-auto max-w-[760px]">
       <p className="eyebrow">Our passion. Our flavour.</p>
-      <h2 className="font-display text-[clamp(30px,5vw,54px)] uppercase leading-[1.1]">
+      <h2 className="font-display text-[clamp(30px,5vw,54px)] leading-[1.1]">
         More than food.
         <br />
         <span className="text-brand-gold">It&apos;s an experience.</span>
@@ -15,7 +15,7 @@ const Story = () => (
         grilling and the joy of bringing people together over great food. Every
         order and every event is prepared with care, flavour and passion.
       </p>
-      <p className="mt-8 font-display text-2xl uppercase text-brand-gold">
+      <p className="mt-8 font-display text-2xl text-brand-gold">
         Love from the very first bite!
       </p>
     </div>

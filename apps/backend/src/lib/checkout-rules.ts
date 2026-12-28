@@ -35,8 +35,9 @@ export type ShopRules = {
 }
 
 /**
- * The business's answers: order by 12pm Monday to Thursday for next-day
- * delivery, and no limit on orders a day.
+ * The business's answers: order by 12pm Monday to Friday for next-day
+ * delivery (changed from Monday to Thursday on 28 December 2026), and no
+ * limit on orders a day.
  * Excluded postcodes: Northern Ireland, Isle of Man, Channel Islands, Isles of
  * Scilly, and the Scottish Highlands and Islands ranges couriers surcharge.
  * Check against the DPD account's rate card before launch.
@@ -53,7 +54,7 @@ export const DEFAULT_SHOP_RULES: ShopRules = {
     "AB31-AB38", "AB44-AB56", "FK17-FK99", "G83", "IV1-IV28", "IV30-IV40",
     "IV52-IV54", "IV63", "KW1-KW14", "PA21-PA40", "PH4-PH41", "PH49-PH50",
   ],
-  dispatch_weekdays: ["mon", "tue", "wed", "thu"],
+  dispatch_weekdays: ["mon", "tue", "wed", "thu", "fri"],
   cutoff_hour: 12,
   lead_days: 0,
   daily_order_cap: null,

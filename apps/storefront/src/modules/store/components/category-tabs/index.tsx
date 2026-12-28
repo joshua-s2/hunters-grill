@@ -31,7 +31,7 @@ const CategoryTabs = ({
               className={clx(
                 "block rounded-full border px-[18px] py-2 text-sm font-semibold transition-colors",
                 isActive
-                  ? "border-brand-gold bg-brand-gold text-black"
+                  ? "border-brand-gold bg-brand-gold text-brand-on-gold"
                   : "border-ui-border-base hover:border-brand-gold hover:text-brand-gold"
               )}
             >

@@ -134,11 +134,12 @@ describe("weekdayOf", () => {
 describe("candidateDispatchDates", () => {
   const first = (iso: string, r: ShopRules = rules({ lead_days: 1 })) => candidateDispatchDates(new Date(iso), r)[0]
 
-  it("by default sends orders the same day before 12pm, Monday to Thursday", () => {
+  it("by default sends orders the same day before 12pm, Monday to Friday", () => {
     expect(first("2027-02-01T11:59:00Z", rules())).toBe("2027-02-01")
     expect(first("2027-02-01T12:00:00Z", rules())).toBe("2027-02-02")
-    expect(first("2027-02-04T11:59:00Z", rules())).toBe("2027-02-04")
-    expect(first("2027-02-04T12:00:00Z", rules())).toBe("2027-02-08")
+    expect(first("2027-02-04T12:00:00Z", rules())).toBe("2027-02-05")
+    expect(first("2027-02-05T11:59:00Z", rules())).toBe("2027-02-05")
+    expect(first("2027-02-05T12:00:00Z", rules())).toBe("2027-02-08")
   })
 
   it("dispatches the next day when ordered before the cut-off", () => {
@@ -165,7 +166,7 @@ describe("candidateDispatchDates", () => {
 
   it("only returns dispatch weekdays inside the horizon", () => {
     const dates = candidateDispatchDates(new Date("2027-01-04T10:00:00Z"), rules({ lead_days: 1, booking_horizon_days: 7 }))
-    expect(dates).toEqual(["2027-01-05", "2027-01-06", "2027-01-07", "2027-01-11", "2027-01-12"])
+    expect(dates).toEqual(["2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08", "2027-01-11", "2027-01-12"])
   })
 })
 

@@ -119,7 +119,7 @@ const CartDropdown = ({
             data-testid="nav-cart-link"
           >
             Basket
-            <span className="rounded-full bg-black px-2 text-xs leading-5 text-brand-gold">
+            <span className="rounded-full bg-white px-2 text-xs leading-5 text-brand-gold">
               {totalItems}
             </span>
           </LocalizedClientLink>
@@ -136,7 +136,7 @@ const CartDropdown = ({
         >
           <PopoverPanel
             static
-            className="hidden small:block absolute top-[calc(100%+1px)] right-0 bg-[#111] border-x border-b border-ui-border-base w-[420px] text-ui-fg-base"
+            className="hidden small:block absolute top-[calc(100%+1px)] right-0 rounded-b-2xl bg-white border-x border-b border-ui-border-base shadow-[0_24px_60px_-24px_rgba(61,26,14,0.35)] w-[420px] text-ui-fg-base"
             data-testid="nav-cart-dropdown"
           >
             <div className="p-4 flex items-center justify-center">
@@ -242,7 +242,7 @@ const CartDropdown = ({
             ) : (
               <div>
                 <div className="flex py-16 flex-col gap-y-4 items-center justify-center">
-                  <div className="bg-brand-gold text-small-regular flex items-center justify-center w-6 h-6 rounded-full text-black">
+                  <div className="bg-brand-gold text-small-regular flex items-center justify-center w-6 h-6 rounded-full text-brand-on-gold">
                     <span>0</span>
                   </div>
                   <span>Your basket is waiting for something delicious.</span>

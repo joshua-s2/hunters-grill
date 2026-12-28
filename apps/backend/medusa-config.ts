@@ -68,6 +68,40 @@ const paymentModules = STRIPE_API_KEY
     ]
   : []
 
+// Product images. Production keeps them in Cloudflare R2, which speaks the S3
+// API. Without S3_BUCKET they're saved on disk and served from /static, which
+// is what local development (and a server without R2) uses.
+const fileModule = {
+  resolve: "@medusajs/medusa/file",
+  options: {
+    providers: [
+      process.env.S3_BUCKET
+        ? {
+            resolve: "@medusajs/medusa/file-s3",
+            id: "s3",
+            options: {
+              bucket: process.env.S3_BUCKET,
+              endpoint: process.env.S3_ENDPOINT,
+              region: process.env.S3_REGION || "auto",
+              access_key_id: process.env.S3_ACCESS_KEY_ID,
+              secret_access_key: process.env.S3_SECRET_ACCESS_KEY,
+              // The bucket's public address, e.g. https://images.thehuntersgrill.co.uk
+              file_url: process.env.S3_FILE_URL,
+              // R2 has no per-file permissions: the bucket is public or not.
+              acl: false,
+            },
+          }
+        : {
+            resolve: "@medusajs/medusa/file-local",
+            id: "local",
+            options: {
+              backend_url: `${process.env.MEDUSA_PUBLIC_URL || "http://localhost:9000"}/static`,
+            },
+          },
+    ],
+  },
+}
+
 // Order emails. Without RESEND_API_KEY they are saved in apps/backend/.emails
 // instead of sent, which is what local development wants.
 const notificationModule = {
@@ -106,6 +140,14 @@ const notificationModule = {
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
+    // Medusa removes ssl_mode from the URL after its first connection, so
+    // the migration lock connection then assumes SSL and stalls against a
+    // Postgres without it (the production Docker one). Say so explicitly.
+    databaseDriverOptions: /[?&]ssl_mode=disable(&|$)/i.test(
+      process.env.DATABASE_URL ?? ""
+    )
+      ? { connection: { ssl: false } }
+      : undefined,
     redisUrl: REDIS_URL,
     // "shared" locally; production runs one "server" and one "worker" container.
     workerMode: (process.env.MEDUSA_WORKER_MODE || "shared") as
@@ -128,6 +170,7 @@ module.exports = defineConfig({
   modules: [
     ...redisModules,
     ...paymentModules,
+    fileModule,
     notificationModule,
     // Checkout rules: minimum order, delivery postcodes, dispatch days, daily cap.
     { resolve: "./src/modules/shop-rules" },

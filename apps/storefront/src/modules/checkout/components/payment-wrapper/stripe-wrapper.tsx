@@ -15,22 +15,22 @@ type StripeWrapperProps = {
 // Stripe's form lives in its own iframe, so it can't use the shop's styles.
 // These repeat the brand colours from globals.css.
 const appearance: Appearance = {
-  theme: "night",
+  theme: "stripe",
   variables: {
-    colorPrimary: "#d4a537",
-    colorBackground: "#0f0f0f",
-    colorText: "#f4efe6",
-    colorTextSecondary: "#b8af9f",
-    colorTextPlaceholder: "#968d7d",
-    colorDanger: "#fb7185",
-    borderRadius: "8px",
+    colorPrimary: "#c63b17",
+    colorBackground: "#ffffff",
+    colorText: "#3d1a0e",
+    colorTextSecondary: "#6b4535",
+    colorTextPlaceholder: "#8a6a58",
+    colorDanger: "#c8102e",
+    borderRadius: "12px",
     fontFamily: "Inter, system-ui, sans-serif",
   },
   rules: {
-    ".Input": { border: "1px solid #2a2a2a" },
+    ".Input": { border: "1px solid #dccbb2", boxShadow: "none" },
     ".AccordionItem": {
-      backgroundColor: "#161616",
-      border: "1px solid #2a2a2a",
+      backgroundColor: "#ffffff",
+      border: "1px solid #eee4d6",
     },
   },
 }

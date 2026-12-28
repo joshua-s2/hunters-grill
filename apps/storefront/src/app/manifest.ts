@@ -12,8 +12,8 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "en-GB",
     start_url: "/",
     display: "standalone",
-    background_color: "#0b0b0b",
-    theme_color: "#0b0b0b",
+    background_color: "#ffffff",
+    theme_color: "#ffffff",
     categories: ["food", "shopping"],
     icons: [
       { src: "/brand/icon-192.png", sizes: "192x192", type: "image/png" },

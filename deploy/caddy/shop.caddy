@@ -1,0 +1,26 @@
+# The public shop, shared by production and staging. Medusa answers the store
+# API, customer login, webhooks and uploaded images; Next.js answers the rest.
+#   import shop <backend address> <storefront address>
+(shop) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	# The admin and staff login are only on the Tailscale address. Next.js has
+	# no such pages either; this makes sure Medusa's never answer here.
+	@staff path /app /app/* /admin /admin/* /auth/user /auth/user/* /auth/session /auth/token/*
+	handle @staff {
+		respond 404
+	}
+
+	@medusa path /store /store/* /auth/customer/* /hooks/* /health /static/*
+	handle @medusa {
+		reverse_proxy {args[0]}
+	}
+
+	handle {
+		reverse_proxy {args[1]}
+	}
+}

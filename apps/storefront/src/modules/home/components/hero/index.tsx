@@ -3,21 +3,23 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import Image from "next/image"
 
 const Hero = () => (
-  <section className="relative grid items-center overflow-hidden border-b border-ui-border-base bg-[radial-gradient(760px_440px_at_50%_108%,rgba(224,89,42,0.5),transparent_70%),radial-gradient(900px_500px_at_12%_0,rgba(212,165,55,0.2),transparent_70%)] py-16 small:min-h-[calc(100vh-110px)]">
+  <section className="relative grid items-center overflow-hidden border-b border-ui-border-base bg-[radial-gradient(620px_420px_at_82%_8%,rgba(238,122,28,0.16),transparent_70%),radial-gradient(620px_420px_at_14%_18%,rgba(246,178,27,0.2),transparent_70%),radial-gradient(800px_360px_at_50%_115%,rgba(212,64,26,0.12),transparent_70%)] py-16 small:min-h-[calc(100vh-110px)]">
     <div className="content-container relative z-[2] text-center">
-      <div className="mx-auto mb-7 grid aspect-square w-[min(210px,52vw)] place-items-center rounded-full bg-[radial-gradient(circle_at_35%_28%,#fffaf0,#f3e4c0_72%,#e2c98f)] shadow-[inset_0_0_0_7px_#0b0b0b,inset_0_0_0_10px_#d4a537,0_30px_90px_rgba(212,165,55,0.28)]">
+      <div className="mx-auto mb-7 grid aspect-square w-[min(132px,36vw)] place-items-center rounded-[30px] bg-white shadow-[0_0_0_1px_#eee4d6,0_24px_60px_-20px_rgba(198,59,23,0.4)]">
         <Image
           src="/brand/logo-colour.png"
           alt={BRAND.name}
           width={900}
           height={439}
           priority
-          className="w-[76%]"
+          className="w-[84%]"
         />
       </div>
-      <p className="eyebrow !mb-3.5">Bold flavour. Real African heritage.</p>
-      <h1 className="mx-auto font-display text-[clamp(24px,8.4vw,36px)] xsmall:text-[clamp(30px,5vw,72px)] uppercase leading-[1.04]">
-        <span className="bg-gradient-to-b from-brand-light via-brand-gold to-[#9a7418] bg-clip-text text-transparent">
+      <p className="eyebrow !mb-6 inline-flex items-center gap-2 rounded-full border border-ui-border-base bg-white/70 px-4 py-1.5 !tracking-[0.12em] backdrop-blur before:h-1.5 before:w-1.5 before:rounded-full before:bg-brand-saffron before:content-['']">
+        Bold flavour. Real African heritage.
+      </p>
+      <h1 className="mx-auto font-display text-[clamp(30px,9vw,40px)] leading-[1.02] xsmall:text-[clamp(34px,5vw,72px)]">
+        <span className="bg-gradient-to-b from-[#c63b17] via-[#e8590c] to-[#f2a01e] bg-clip-text text-transparent">
           Authentic flavour.
         </span>
         <br />
@@ -28,17 +30,18 @@ const Hero = () => (
         bring the grill to your next event.
       </p>
       <div className="flex flex-wrap justify-center gap-3">
-        <LocalizedClientLink href="/store" className="btn-gold uppercase">
+        <LocalizedClientLink href="/store" className="btn-gold">
           Shop our products
         </LocalizedClientLink>
-        <LocalizedClientLink href="/catering" className="btn-outline uppercase">
+        <LocalizedClientLink href="/catering" className="btn-outline">
           Book event catering
         </LocalizedClientLink>
       </div>
     </div>
+    {/* Faint grid that fades out towards the edges */}
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,#ffb347_0_1.5px,transparent_2.5px),radial-gradient(circle,#ff7a2a_0_1px,transparent_2px)] bg-[length:150px_200px,95px_140px] bg-[position:20px_0,60px_40px] opacity-50 [mask-image:linear-gradient(transparent,#000_75%)] motion-safe:animate-embers"
+      className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(61,26,14,0.07)_1px,transparent_1px),linear-gradient(90deg,rgba(61,26,14,0.07)_1px,transparent_1px)] bg-[length:56px_56px] bg-center [mask-image:radial-gradient(ellipse_at_50%_40%,#000_20%,transparent_70%)]"
     />
   </section>
 )

@@ -15,7 +15,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react"
 import EnquireButton from "../enquire-button"
 import ProductPrice from "../product-price"
 import MobileActions from "./mobile-actions"
-import QuantityStepper from "./quantity-stepper"
+import QuantityInput from "@modules/common/components/quantity-input"
 import { useRouter } from "next/navigation"
 
 type ProductActionsProps = {
@@ -214,7 +214,7 @@ export default function ProductActions({
           )}
 
           <div className="mt-3 flex gap-3">
-            <QuantityStepper
+            <QuantityInput
               value={quantity}
               onChange={setQuantity}
               disabled={!inStock || isAdding}

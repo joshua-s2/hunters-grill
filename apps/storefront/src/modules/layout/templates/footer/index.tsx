@@ -33,7 +33,7 @@ export default async function Footer() {
 
   return (
     <>
-      <div className="zigzag" aria-hidden="true" />
+      <div className="section-rule" aria-hidden="true" />
       <footer className="border-t border-ui-border-base text-ui-fg-subtle">
         <div className="content-container py-10">
           <div className="grid gap-10 xsmall:grid-cols-2 small:grid-cols-[1.6fr_1fr_1fr_1.3fr]">

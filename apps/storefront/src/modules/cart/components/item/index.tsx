@@ -3,16 +3,16 @@
 import { Table, Text, clx } from "@modules/common/components/ui"
 import { updateLineItem } from "@lib/data/cart"
 import { HttpTypes } from "@medusajs/types"
-import CartItemSelect from "@modules/cart/components/cart-item-select"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import DeleteButton from "@modules/common/components/delete-button"
 import LineItemOptions from "@modules/common/components/line-item-options"
 import LineItemPrice from "@modules/common/components/line-item-price"
 import LineItemUnitPrice from "@modules/common/components/line-item-unit-price"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import QuantityInput from "@modules/common/components/quantity-input"
 import Spinner from "@modules/common/icons/spinner"
 import Thumbnail from "@modules/products/components/thumbnail"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 type ItemProps = {
   item: HttpTypes.StoreCartLineItem
@@ -24,25 +24,40 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
   const [updating, setUpdating] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const changeQuantity = async (quantity: number) => {
+  // What the box shows. It runs ahead of the basket while a change is sent.
+  const [quantity, setQuantity] = useState(item.quantity)
+  const [savedQuantity, setSavedQuantity] = useState(item.quantity)
+  if (item.quantity !== savedQuantity) {
+    setSavedQuantity(item.quantity)
+    setQuantity(item.quantity)
+  }
+
+  const changeQuantity = async (next: number) => {
     setError(null)
     setUpdating(true)
 
     await updateLineItem({
       lineId: item.id,
-      quantity,
+      quantity: next,
     })
       .catch(() => {
         setError("Could not update the quantity. Please try again.")
+        setQuantity(item.quantity)
       })
       .finally(() => {
         setUpdating(false)
       })
   }
 
-  // TODO: Update this to grab the actual max inventory
-  const maxQtyFromInventory = 10
-  const maxQuantity = item.variant?.manage_inventory ? 10 : maxQtyFromInventory
+  // Wait for a pause, so typing "12" or tapping + a few times sends one update.
+  const pending = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(pending.current), [])
+
+  const handleQuantity = (next: number) => {
+    setQuantity(next)
+    clearTimeout(pending.current)
+    pending.current = setTimeout(() => changeQuantity(next), 500)
+  }
 
   return (
     <Table.Row className="w-full" data-testid="product-row">
@@ -82,30 +97,14 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
 
       {type === "full" && (
         <Table.Cell className="max-xsmall:!px-2">
-          <div className="flex gap-2 items-center xsmall:w-28">
+          <div className="flex gap-2 items-center">
             <DeleteButton id={item.id} data-testid="product-delete-button" />
-            <CartItemSelect
-              value={item.quantity}
-              onChange={(value) => changeQuantity(parseInt(value.target.value))}
-              className="w-14 h-10 p-4"
+            <QuantityInput
+              value={quantity}
+              onChange={handleQuantity}
+              className="h-10"
               data-testid="product-select-button"
-            >
-              {/* TODO: Update this with the v2 way of managing inventory */}
-              {Array.from(
-                {
-                  length: Math.min(maxQuantity, 10),
-                },
-                (_, i) => (
-                  <option value={i + 1} key={i}>
-                    {i + 1}
-                  </option>
-                )
-              )}
-
-              <option value={1} key={1}>
-                1
-              </option>
-            </CartItemSelect>
+            />
             {updating && <Spinner />}
           </div>
           <ErrorMessage error={error} data-testid="product-error-message" />

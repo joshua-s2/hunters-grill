@@ -1,12 +1,11 @@
 import { BRAND } from "@lib/brand"
 import { getBaseURL } from "@lib/util/env"
 import { Metadata, Viewport } from "next"
-import { Alfa_Slab_One, Inter } from "next/font/google"
+import { Inter, Sora } from "next/font/google"
 import "styles/globals.css"
 
-// latin-ext covers Yoruba letters such as the "ṣ" in "Iṣu Ode".
-const display = Alfa_Slab_One({
-  weight: "400",
+// Headings. latin-ext covers Yoruba letters such as the "ṣ" in "Iṣu Ode".
+const display = Sora({
   subsets: ["latin", "latin-ext"],
   variable: "--font-display",
 })
@@ -27,7 +26,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0b0b0b",
+  themeColor: "#ffffff",
 }
 
 export default function RootLayout(props: { children: React.ReactNode }) {
@@ -37,8 +36,8 @@ export default function RootLayout(props: { children: React.ReactNode }) {
     <html
       suppressHydrationWarning
       lang="en-GB"
-      className={`dark ${display.variable} ${inter.variable}`}
-      data-mode="dark"
+      className={`${display.variable} ${inter.variable}`}
+      data-mode="light"
       data-scroll-behavior="smooth"
     >
       <head>

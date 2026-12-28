@@ -16,10 +16,10 @@ const Logo = ({
     data-testid={dataTestid}
   >
     <Image
-      src="/brand/logo-gold.png"
+      src="/brand/logo-colour.png"
       alt={`${BRAND.name} home`}
       width={900}
-      height={469}
+      height={439}
       priority
       className={clx("w-auto", className ?? "h-16")}
     />

@@ -328,7 +328,7 @@ describe("toOrderEmailData", () => {
 describe("layout", () => {
   it("shows the shop's logo, with its name if images are off", () => {
     const { html } = renderEmail(EMAIL_TEMPLATES.ORDER_CONFIRMATION, order(), context)
-    expect(html).toContain('src="https://shop.example/brand/logo-gold.png"')
+    expect(html).toContain('src="https://shop.example/brand/logo-colour.png"')
     expect(html).toContain('alt="The Hunters&#39; Grill"')
   })
 })

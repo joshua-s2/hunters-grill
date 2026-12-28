@@ -1,6 +1,8 @@
 const path = require("path")
 
 module.exports = {
+  // "class", never set: the shop is always light. The default ("media") would
+  // switch the UI preset's colours for visitors whose device is in dark mode.
   darkMode: "class",
   presets: [require("@medusajs/ui-preset")],
   content: [
@@ -20,14 +22,19 @@ module.exports = {
         padding: "padding-top padding-right padding-bottom padding-left",
       },
       colors: {
+        // Set in src/styles/globals.css, so a theme can swap them.
         brand: {
-          gold: "#d4a537",
-          light: "#f0cf7a",
-          ember: "#e0592a",
-          cream: "#d8cfbd",
-          soot: "#100c04",
-          tint: "#2a210a",
-          card: "#161616",
+          gold: "rgb(var(--brand-gold) / <alpha-value>)",
+          light: "rgb(var(--brand-light) / <alpha-value>)",
+          ember: "rgb(var(--brand-ember) / <alpha-value>)",
+          cream: "rgb(var(--brand-cream) / <alpha-value>)",
+          soot: "rgb(var(--brand-soot) / <alpha-value>)",
+          tint: "rgb(var(--brand-tint) / <alpha-value>)",
+          card: "rgb(var(--brand-card) / <alpha-value>)",
+          saffron: "rgb(var(--brand-saffron) / <alpha-value>)",
+          ink: "rgb(var(--brand-ink) / <alpha-value>)",
+          // Text on a brand-gold background
+          "on-gold": "rgb(var(--brand-on-gold) / <alpha-value>)",
         },
         grey: {
           0: "#FFFFFF",
@@ -67,7 +74,7 @@ module.exports = {
         "3xl": "2rem",
       },
       fontFamily: {
-        display: ["var(--font-display)", "Georgia", "serif"],
+        display: ["var(--font-display)", "Inter", "sans-serif"],
         sans: [
           "var(--font-inter)",
           "Inter",
@@ -82,9 +89,6 @@ module.exports = {
       },
       keyframes: {
         marquee: { to: { transform: "translateX(-50%)" } },
-        embers: {
-          to: { "background-position": "20px -200px, 60px -100px" },
-        },
         ring: {
           "0%": { transform: "rotate(0deg)" },
           "100%": { transform: "rotate(360deg)" },
@@ -157,7 +161,6 @@ module.exports = {
       },
       animation: {
         marquee: "marquee 40s linear infinite",
-        embers: "embers 16s linear infinite",
         ring: "ring 2.2s cubic-bezier(0.5, 0, 0.5, 1) infinite",
         "fade-in-right":
           "fade-in-right 0.3s cubic-bezier(0.5, 0, 0.5, 1) forwards",

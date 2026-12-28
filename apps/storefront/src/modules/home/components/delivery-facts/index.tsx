@@ -44,7 +44,7 @@ export default async function DeliveryFacts({
       {facts.map(({ value, label }) => (
         <div
           key={label}
-          className="flex flex-col-reverse rounded-2xl border border-ui-border-base p-5 text-center"
+          className="flex flex-col-reverse rounded-2xl border border-ui-border-base bg-white p-5 text-center"
         >
           <dt className="text-sm font-semibold text-ui-fg-subtle">{label}</dt>
           <dd className="mb-1 font-display text-2xl text-brand-gold">{value}</dd>
